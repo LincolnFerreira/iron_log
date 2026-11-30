@@ -3,7 +3,7 @@
 set -euo pipefail
 
 HOST="${1:-127.0.0.1}"
-PORT="${2:-3000}"
+PORT="${2:-3010}"
 MAX_SECONDS="${3:-120}"
 
 for ((i = 1; i <= MAX_SECONDS; i++)); do

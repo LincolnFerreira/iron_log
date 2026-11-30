@@ -11,7 +11,7 @@ import 'package:iron_log/core/services/diag_http_interceptor.dart';
 
 class ApiConfig {
 
-  // Local: 127.0.0.1:3000 + adb reverse. Cloud: FLAVOR=prod.
+  // Local: 127.0.0.1:3010 + adb reverse. Cloud: FLAVOR=prod.
 
   static final String baseUrl = Env.apiBaseUrl;
 

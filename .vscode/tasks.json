@@ -4,7 +4,7 @@
     {
       "label": "stack: wait-backend",
       "type": "shell",
-      "command": "bash scripts/wait_backend_port.sh 127.0.0.1 3000 120",
+      "command": "bash scripts/wait_backend_port.sh 127.0.0.1 3010 120",
       "problemMatcher": [],
       "presentation": {
         "reveal": "silent",
