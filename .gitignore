@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# Dev LAN API (copy from dart_defines.dev.example.json)
+dart_defines.dev.json
+
 # IntelliJ related
 *.iml
 *.ipr
@@ -31,6 +34,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
+.flutter-sdk/
 /build/*
 
 # Keep the PWA build output tracked: do not ignore build/web
@@ -116,3 +120,5 @@ npm-debug.log
 yarn-error.log
 package-lock.json
 pnpm-lock.yaml
+.vercel
+.env*

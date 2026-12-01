@@ -8,7 +8,9 @@ class WorkoutSessions extends Table {
   DateTimeColumn get endedAt => dateTime().nullable()();
   BoolColumn get isManual => boolean().withDefault(const Constant(false))();
   TextColumn get notes => text().nullable()();
+  TextColumn get gymId => text().nullable()();
   TextColumn get deviceId => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // Summary metrics
   RealColumn get totalVolume => real().nullable()();

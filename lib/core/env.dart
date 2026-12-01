@@ -2,10 +2,14 @@
 ///
 /// **Cloud**: `--dart-define=FLAVOR=prod` → Render.
 ///
-/// **Local API**: `--dart-define=FLAVOR=dev` → `http://127.0.0.1:3000`
-/// (celular/emulador com `adb reverse tcp:3000 tcp:3000` — launch Local API).
+/// **Local API**: `--dart-define=FLAVOR=dev` → `http://127.0.0.1:3010`
+/// (celular/emulador com `adb reverse tcp:3010 tcp:3010` — launch Local API).
 ///
-/// **Escape hatch**: `--dart-define=API_HOST=<ip>` se precisar de LAN sem reverse.
+/// **Wi‑Fi (celular físico)**: copie `dart_defines.dev.example.json` →
+/// `dart_defines.dev.json`, fixe o IP no roteador (reserva DHCP) e use
+/// `--dart-define-from-file=dart_defines.dev.json` no launch.
+///
+/// **Escape hatch**: `--dart-define=API_HOST=<ip>` pontual.
 class Env {
   static const String flavor = String.fromEnvironment(
     'FLAVOR',
@@ -17,7 +21,7 @@ class Env {
     defaultValue: '',
   );
 
-  static const int _devPort = 3000;
+  static const int _devPort = 3010;
 
   static String get apiBaseUrl {
     if (flavor == 'prod') {

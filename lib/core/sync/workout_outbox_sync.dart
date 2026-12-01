@@ -81,9 +81,14 @@ Future<void> _flushDraftPendingUploads({
         await dio.post(ApiEndpoints.workouts, data: payload);
       }
 
-      await (database.delete(
-        database.workoutDrafts,
-      )..where((t) => t.id.equals(row.id))).go();
+      await (database.update(database.workoutDrafts)
+            ..where((t) => t.id.equals(row.id)))
+          .write(
+            WorkoutDraftsCompanion(
+              status: const Value('settled'),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
     } on DioException catch (e) {
       if (kDebugMode) {
         print('WorkoutDraftSync: falha ${row.id}: $e');

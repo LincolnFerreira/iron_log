@@ -30,6 +30,10 @@ class _RecordingDraftRepository implements WorkoutDraftRepository {
   Future<List<WorkoutDraft>> listPendingUpload(String userId) async => [];
 
   @override
+  Future<String?> ensureCreateMutationId(String draftId) async =>
+      'stable-key';
+
+  @override
   Future<void> markPendingUpload({
     required String draftId,
     required Map<String, dynamic> apiPayload,
@@ -123,5 +127,14 @@ void main() {
     expect(repo.lastDraftId, 'draft-1');
     expect(repo.lastOperation, PendingOperation.create);
     expect(repo.lastPayload?['exercises'], isNotEmpty);
+  });
+
+  test('create retries reuse the same mutation id', () {
+    final first = ensureClientMutationId(null, () => 'stable-key');
+    final retry = ensureClientMutationId(first, () => 'other-key');
+    final anotherCreate = ensureClientMutationId(null, () => 'new-key');
+    expect(first, 'stable-key');
+    expect(retry, 'stable-key');
+    expect(anotherCreate, 'new-key');
   });
 }

@@ -8,6 +8,7 @@ class LoginFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       children: [
         // Links de ação
@@ -21,14 +22,14 @@ class LoginFooter extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Colors.grey[700],
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
             Container(
               width: 1,
               height: 14,
-              color: Colors.grey[400],
+              color: scheme.outline,
               margin: const EdgeInsets.symmetric(horizontal: 8),
             ),
             TextButton(
@@ -38,7 +39,7 @@ class LoginFooter extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: Colors.grey[700],
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -52,7 +53,11 @@ class LoginFooter extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text.rich(
             TextSpan(
-              style: TextStyle(fontSize: 12, color: Colors.grey[500], height: 1.4),
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+                height: 1.4,
+              ),
               children: [
                 const TextSpan(text: 'Ao continuar, você concorda com nossos '),
                 TextSpan(

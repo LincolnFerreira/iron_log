@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/core/app_colors.dart';
 import 'package:iron_log/core/extensions/string_extensions.dart';
+import 'package:iron_log/features/training_place/domain/entities/exercise_query_key.dart';
 import 'package:iron_log/features/workout_day/domain/entities/workout_exercise.dart';
 import 'package:iron_log/features/workout_day/domain/enums/workout_screen_mode.dart';
 import 'package:iron_log/features/workout_day/domain/mappers/technique_block_mapper.dart';
@@ -11,6 +12,18 @@ import 'package:iron_log/features/workout_day/presentation/providers/workout_day
 import 'package:iron_log/features/workout_day/presentation/providers/workout_ui_feedback_provider.dart';
 import 'package:iron_log/features/workout_day/presentation/workout_test_keys.dart';
 
+/// Rodapé fixo da tela do dia (resumo + "Iniciar treino" / assistente de
+/// cargas + CTAs).
+///
+/// 013: dois níveis de colapso, controlados por gesto vertical na área
+/// superior (handle + título) e coerentes com o botão expand:
+/// - `standard` — rodapé completo, idêntico ao comportamento anterior.
+/// - `peek` — handle + linha compacta de título/resumo + CTAs principais
+///   (assistente de cargas oculto); libera área da lista de exercícios.
+///
+/// Nenhum fluxo funcional muda: callbacks, condições de loading/disabled,
+/// lógica `workoutStarted` e expansão automática ao iniciar o treino são
+/// preservados (specs/013-collapsible-workout-footer).
 class FooterActions extends ConsumerStatefulWidget {
   final VoidCallback? onStartWorkout;
   final VoidCallback? onFinishWorkout;
@@ -53,6 +66,16 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
 
   /// Quando true, a faixa de chips + texto de ajuda (e o aviso de bloqueio) ficam ocultos.
   late bool _suggestionsMinimized;
+
+  /// 013: nível de colapso do rodapé — estado local de apresentação (efêmero).
+  /// `true` = modo peek (handle + linha compacta + CTAs; assistente oculto).
+  bool _peek = false;
+
+  /// Deslocamento acumulado do arraste vertical em andamento.
+  double _dragDelta = 0;
+
+  /// Limiar (px) de deslocamento acumulado para trocar de nível ao soltar.
+  static const double _dragThreshold = 48;
 
   /// Última assinatura dos dados da célula focada (peso/reps/done) já aplicada ao estado local.
   String? _lastSyncedEntrySignature;
@@ -186,7 +209,12 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
   void didUpdateWidget(FooterActions oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.workoutStarted && !oldWidget.workoutStarted) {
-      setState(() => _suggestionsMinimized = false);
+      // Regra atual: assistente abre ao iniciar. 013 (FR-07): e o painel
+      // sai do peek — a expansão automática prevalece sobre o colapso.
+      setState(() {
+        _suggestionsMinimized = false;
+        _peek = false;
+      });
     } else if (!widget.workoutStarted && oldWidget.workoutStarted) {
       setState(() => _suggestionsMinimized = true);
     }
@@ -226,33 +254,158 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 4),
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 2.5,
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.dark50 : Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-            ),
-            // Mesmo assistente de cargas no registro/edição retroativa
-            // (`isManual`); o CTA abaixo é que muda ("Salvar Treino").
-            if (widget.exercises.isNotEmpty)
-              _buildSessionHeader(theme, isDark),
-            if (ex != null) _buildWeightAssistant(theme, isDark, ex, idx),
-            _buildActions(theme, isDark),
-          ],
+        // 013: anima a transição de altura entre os níveis standard/peek.
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: _peek && widget.exercises.isNotEmpty
+              ? _buildPeekContent(theme, isDark)
+              : _buildStandardContent(theme, isDark, ex, idx),
         ),
       ),
     );
+  }
+
+  // ─── 013: níveis de colapso (standard / peek) ────────────────────────
+
+  /// Conteúdo do nível padrão — idêntico ao rodapé anterior. A área
+  /// superior (handle + header da sessão) é sensível ao arraste vertical.
+  Widget _buildStandardContent(
+    ThemeData theme,
+    bool isDark,
+    WorkoutExercise? ex,
+    int idx,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildDragArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 10, bottom: 4),
+                child: Center(
+                  child: Container(
+                    width: 36,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color:
+                          isDark ? AppColors.dark50 : AppColors.gray30,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+              // Mesmo assistente de cargas no registro/edição retroativa
+              // (`isManual`); o CTA abaixo é que muda ("Salvar Treino").
+              if (widget.exercises.isNotEmpty)
+                _buildSessionHeader(theme, isDark),
+            ],
+          ),
+        ),
+        if (ex != null) _buildWeightAssistant(theme, isDark, ex, idx),
+        _buildActions(theme, isDark),
+      ],
+    );
+  }
+
+  /// Conteúdo do nível peek — só o essencial: handle + linha compacta de
+  /// título/resumo + CTAs principais (assistente de cargas oculto).
+  Widget _buildPeekContent(ThemeData theme, bool isDark) {
+    final title =
+        (widget.sessionTitle != null && widget.sessionTitle!.trim().isNotEmpty)
+            ? widget.sessionTitle!.trim()
+            : 'Treino';
+    final n = widget.exercises.length;
+    final min = _estimateSessionMinutes();
+
+    return Column(
+      key: WorkoutTestKeys.footerPeek,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          key: WorkoutTestKeys.footerHandle,
+          behavior: HitTestBehavior.translucent,
+          onVerticalDragUpdate: _onDragUpdate,
+          onVerticalDragEnd: (_) => _resolveDrag(),
+          onTap: () => _setPeek(false),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$title • $n exercício${n == 1 ? '' : 's'} • '
+                    '~$min min',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      height: 1.25,
+                      color: isDark ? Colors.white : AppColors.gray90,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Mostrar detalhes do treino',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
+                  onPressed: () => _setPeek(false),
+                  icon: Icon(
+                    Icons.expand_less,
+                    color: isDark ? AppColors.gray50 : AppColors.gray60,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _buildActions(theme, isDark),
+      ],
+    );
+  }
+
+  /// Área superior sensível a arraste (handle + título) — gesto de
+  /// bottom sheet: puxar para baixo colapsa, para cima expande. Toque no
+  /// peek também restaura. `translucent` mantém os filhos tocáveis.
+  Widget _buildDragArea({required Widget child}) {
+    return GestureDetector(
+      key: WorkoutTestKeys.footerHandle,
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragUpdate: _onDragUpdate,
+      onVerticalDragEnd: (_) => _resolveDrag(),
+      onTap: _peek ? () => _setPeek(false) : null,
+      child: child,
+    );
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    _dragDelta += details.delta.dy;
+  }
+
+  /// Ao soltar: se o deslocamento passou do limiar, encaixa no nível
+  /// desejado (para baixo = peek, para cima = padrão); senão, snap de
+  /// volta ao nível atual. Nada de estado intermediário (SC-05).
+  void _resolveDrag() {
+    final delta = _dragDelta;
+    _dragDelta = 0;
+    if (delta.abs() < _dragThreshold) return;
+    _setPeek(delta > 0);
+  }
+
+  void _setPeek(bool value) {
+    if (_peek == value) return;
+    if (value && widget.exercises.isEmpty) return;
+    setState(() => _peek = value);
   }
 
   int _estimateSessionMinutes() {
@@ -316,8 +469,9 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     final allDone = _allSeriesDoneFor(exercise);
     final primary = theme.colorScheme.primary;
 
-    final suggestionAsync = ref.watch(exerciseSuggestionProvider(exercise.id));
-    final historyAsync = ref.watch(exerciseLastSetsProvider(exercise.id));
+    final queryKey = ExerciseQueryKey(exercise.movementId, exercise.stationId);
+    final suggestionAsync = ref.watch(exerciseSuggestionProvider(queryKey));
+    final historyAsync = ref.watch(exerciseLastSetsProvider(queryKey));
     final lastSets = historyAsync.asData?.value;
     final sugg = suggestionAsync.asData?.value;
     final hasAi = sugg != null && sugg.hasData;
@@ -795,8 +949,8 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     required VoidCallback onTap,
   }) {
     final isSelected = _selectedWeight == weight;
-    final fillUnselected = isDark ? AppColors.dark50 : Colors.grey.shade100;
-    final borderUnselected = isDark ? AppColors.dark50 : Colors.grey.shade300;
+    final fillUnselected = isDark ? AppColors.dark50 : AppColors.gray10;
+    final borderUnselected = isDark ? AppColors.dark50 : AppColors.gray30;
 
     return GestureDetector(
       onTap: onTap,
@@ -958,7 +1112,7 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
   }
 
   Widget _buildDefaultActions(ThemeData theme, bool isDark) {
-    final borderColor = isDark ? AppColors.dark40 : Colors.grey.shade300;
+    final borderColor = isDark ? AppColors.dark40 : AppColors.gray30;
     const double h = 48;
     return Row(
       children: [
@@ -1098,7 +1252,7 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
             Text(
               'Tem certeza que deseja descartar este treino? Todos os exercícios adicionados serão perdidos.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: isDark ? AppColors.gray50 : Colors.grey.shade700,
+                color: isDark ? AppColors.gray50 : AppColors.textSecondaryLight,
               ),
             ),
             const SizedBox(height: 24),

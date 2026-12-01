@@ -43,6 +43,7 @@ class WorkoutLogService {
     String? sessionId,
     String? draftId,
     bool markPendingOnFailure = false,
+    String? gymId,
   }) async {
     final payload = buildCreatePayload(
       exercises: exercises,
@@ -52,17 +53,19 @@ class WorkoutLogService {
       isManual: isManual,
       notes: notes,
       sessionId: sessionId,
+      gymId: gymId,
     );
+    final body = await _payloadWithCreateKey(payload, draftId);
 
     try {
-      final data = await postRaw(payload);
+      final data = await postRaw(body);
       return data['workoutId'] as String;
     } on DioException catch (e) {
       await _handleUploadFailure(
         e: e,
         draftId: draftId,
         markPendingOnFailure: markPendingOnFailure,
-        payload: payload,
+        payload: body,
         operation: PendingOperation.create,
         serverWorkoutId: null,
         endedAt: endedAt,
@@ -80,6 +83,7 @@ class WorkoutLogService {
     String? sessionId,
     String? draftId,
     bool markPendingOnFailure = false,
+    String? gymId,
   }) async {
     final payload = buildPatchPayload(
       exercises: exercises,
@@ -87,6 +91,7 @@ class WorkoutLogService {
       endedAt: endedAt,
       notes: notes,
       sessionId: sessionId,
+      gymId: gymId,
     );
 
     try {
@@ -116,9 +121,11 @@ class WorkoutLogService {
     bool isManual = false,
     String? notes,
     String? sessionId,
+    String? gymId,
   }) {
     return {
       if (routineId != null) 'routineId': routineId,
+      if (gymId != null) 'gymId': gymId,
       'date': startedAt.toIso8601String(),
       'endedAt': endedAt.toIso8601String(),
       'isManual': isManual,
@@ -138,8 +145,10 @@ class WorkoutLogService {
     required DateTime endedAt,
     String? notes,
     String? sessionId,
+    String? gymId,
   }) {
     return {
+      if (gymId != null) 'gymId': gymId,
       'date': startedAt.toIso8601String(),
       'endedAt': endedAt.toIso8601String(),
       if (notes != null) 'notes': notes,
@@ -150,6 +159,17 @@ class WorkoutLogService {
           .map((e) => _exerciseToDto(e.value, order: e.key + 1))
           .toList(),
     };
+  }
+
+  Future<Map<String, dynamic>> _payloadWithCreateKey(
+    Map<String, dynamic> payload,
+    String? draftId,
+  ) async {
+    final drafts = _drafts;
+    if (drafts == null || draftId == null || draftId.isEmpty) return payload;
+    final key = await drafts.ensureCreateMutationId(draftId);
+    if (key == null || key.isEmpty) return payload;
+    return {...payload, 'clientMutationId': key};
   }
 
   Future<Map<String, dynamic>> postRaw(Map<String, dynamic> payload) async {
@@ -228,6 +248,7 @@ class WorkoutLogService {
       if (rirList != null) 'rir': rirList,
       if (restSecondsList != null) 'restSeconds': restSecondsList,
       if (exercise.notes != null) 'notes': exercise.notes,
+      if (exercise.stationId != null) 'stationId': exercise.stationId,
       'techniqueBlocks': TechniqueBlockMapper.blocksToDto(
         blocks,
         exerciseRir: exercise.rir,

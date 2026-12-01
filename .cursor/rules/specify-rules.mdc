@@ -70,14 +70,13 @@ Unit/widget: `test/` + `getTestProviderOverrides()`. E2E: Patrol em
 
 ## Plano ativo
 
-**Plan**: `specs/010-state-management-audit/plan.md`  
-**Tasks**: `specs/010-state-management-audit/tasks.md`  
-**Spec**: `specs/010-state-management-audit/spec.md`  
-**Contracts**: `specs/010-state-management-audit/contracts/`  
-**Quickstart**: `specs/010-state-management-audit/quickstart.md`
+**Plan**: `specs/013-collapsible-workout-footer/plan.md`  
+**Spec**: `specs/013-collapsible-workout-footer/spec.md`  
+**Contracts**: `specs/013-collapsible-workout-footer/contracts/ui-contract.md`  
+**Quickstart**: `specs/013-collapsible-workout-footer/quickstart.md`
 
-010 auditoria estado + ciclo de widget: `ref.listen`, watch/read, setState boundary.
+013 rodapé colapsável: níveis padrão/peek por gesto na área superior; CTAs e
+fluxos funcionais congelados; sheet modal como fase 2 opcional.
 Padrão Riverpod: `specs/006-flutter-architecture-standard/contracts/riverpod-conventions.md`.
-Gabaritos: `contracts/state-patterns.md` + home pós-008 + `elapsedTimeProvider`.
-008 concluída (camadas/StateNotifier); não reabrir.
+012 concluída (menu de máquina no card); não reabrir. 011, 008 e 010 concluídas.
 <!-- SPECKIT END -->

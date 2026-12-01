@@ -40,9 +40,9 @@ class _ApiDebugHostPanelState extends ConsumerState<ApiDebugHostPanel> {
 
   List<_Candidate> get _candidates {
     final map = <String, String>{
-      'ADB reverse': 'http://127.0.0.1:3000',
-      'Emulador': 'http://10.0.2.2:3000',
-      'LAN .22': 'http://192.168.1.22:3000',
+      'ADB reverse': 'http://127.0.0.1:3010',
+      'Emulador': 'http://10.0.2.2:3010',
+      'LAN .22': 'http://192.168.1.22:3010',
       'Cloud': 'https://iron-log-back-end.onrender.com',
       'Env': Env.apiBaseUrl,
     };
@@ -97,9 +97,9 @@ class _ApiDebugHostPanelState extends ConsumerState<ApiDebugHostPanel> {
     if (!mounted) return;
 
     const prefer = [
-      'http://127.0.0.1:3000',
-      'http://10.0.2.2:3000',
-      'http://192.168.1.22:3000',
+      'http://127.0.0.1:3010',
+      'http://10.0.2.2:3010',
+      'http://192.168.1.22:3010',
       'https://iron-log-back-end.onrender.com',
     ];
     _Row? winner;

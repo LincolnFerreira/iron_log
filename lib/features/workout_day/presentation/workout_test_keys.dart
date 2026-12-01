@@ -16,4 +16,13 @@ abstract final class WorkoutTestKeys {
   static const terminateCluster = Key('e2e_terminate_cluster');
   static const durationConfirm = Key('e2e_duration_confirm');
   static const workoutSummary = Key('e2e_workout_summary');
+
+  // 012-exercise-station-menu
+  static const chooseStationMenu = Key('e2e_menu_choose_station');
+  static const clearStationMenu = Key('e2e_menu_clear_station');
+  static const stationChip = Key('e2e_station_chip');
+
+  // 013-collapsible-workout-footer
+  static const footerHandle = Key('e2e_footer_handle');
+  static const footerPeek = Key('e2e_footer_peek');
 }

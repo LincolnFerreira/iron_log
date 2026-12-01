@@ -47,8 +47,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       authControllerProvider.select((s) => s.isSigningIn),
     );
 
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -72,7 +73,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.w700,
-                      color: Colors.grey[900],
+                      color: scheme.onSurface,
                       letterSpacing: -1.2,
                       height: 1.1,
                     ),
@@ -89,7 +90,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     'Registro preciso. ',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey[600],
+                      color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -97,7 +98,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     'Progresso real.',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: scheme.primary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

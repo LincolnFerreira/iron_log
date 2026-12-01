@@ -2,10 +2,56 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:iron_log/core/database/app_database.dart';
+import 'package:iron_log/core/debug/diag_log.dart';
 import 'package:iron_log/core/network/connectivity_utils.dart';
+import 'package:iron_log/core/sync/training_place_sync.dart';
 import 'package:iron_log/core/sync/workout_outbox_sync.dart';
+
+Map<String, dynamic> workoutSessionSyncJson({
+  required String id,
+  required String userId,
+  String? routineId,
+  required DateTime startedAt,
+  DateTime? endedAt,
+  required bool isManual,
+  String? notes,
+  String? gymId,
+  String? deviceId,
+  double? totalVolume,
+  int? topSetsCount,
+  double? avgRIR,
+  required int version,
+  required bool pendingSync,
+  DateTime? syncedAt,
+}) {
+  return {
+    'id': id,
+    'userId': userId,
+    'routineId': routineId,
+    'startedAt': startedAt.toIso8601String(),
+    'endedAt': endedAt?.toIso8601String(),
+    'isManual': isManual,
+    'notes': notes,
+    'gymId': gymId,
+    'deviceId': deviceId,
+    'totalVolume': totalVolume,
+    'topSetsCount': topSetsCount,
+    'avgRIR': avgRIR,
+    'version': version,
+    'pendingSync': pendingSync,
+    'syncedAt': syncedAt?.toIso8601String(),
+  };
+}
+
+bool syncResultClearsPending({
+  required List<Map<String, dynamic>> synced,
+  required String entityId,
+}) {
+  return synced.any((item) => item['entityId'] == entityId);
+}
 
 /// Main sync manager: orchestrates offline-first sync operations
 class SyncManager {
@@ -42,8 +88,18 @@ class SyncManager {
   /// Initialize connectivity listener for auto-sync
   void _initConnectivityListener() {
     connectivity.onConnectivityChanged.listen((result) async {
+      if (kDebugMode) {
+        DiagLog.connectivity(
+          'onConnectivityChanged',
+          detail: result.toString(),
+        );
+      }
       if (isConnectivityLikelyOnline(result)) {
+        if (kDebugMode) {
+          DiagLog.connectivity('likely online → outbox flush + syncIfNeeded');
+        }
         try {
+          await flushTrainingPlaces(database: database, dio: dio);
           await flushWorkoutOutbox(database: database, dio: dio);
         } catch (_) {}
         await syncIfNeeded();
@@ -69,6 +125,7 @@ class SyncManager {
 
     try {
       try {
+        await flushTrainingPlaces(database: database, dio: dio);
         await flushWorkoutOutbox(database: database, dio: dio);
       } catch (_) {}
 
@@ -257,13 +314,23 @@ class SyncManager {
         .select(database.workoutOutbox)
         .get();
 
+    final gyms = await (database.select(
+      database.gyms,
+    )..where((g) => g.pendingSync.equals(true))).get();
+
+    final stations = await (database.select(
+      database.exerciseStations,
+    )..where((s) => s.pendingSync.equals(true))).get();
+
     return routines.length +
         sessions.length +
         workouts.length +
         techniqueBlocks.length +
         series.length +
         restDays.length +
-        workoutOutboxRows.length;
+        workoutOutboxRows.length +
+        gyms.length +
+        stations.length;
   }
 
   /// Mark entity as synced in local database
@@ -357,21 +424,24 @@ class SyncManager {
     'syncedAt': s.syncedAt?.toIso8601String(),
   };
 
-  Map<String, dynamic> _workoutSessionToJson(WorkoutSession w) => {
-    'id': w.id,
-    'userId': w.userId,
-    'routineId': w.routineId,
-    'startedAt': w.startedAt.toIso8601String(),
-    'endedAt': w.endedAt?.toIso8601String(),
-    'isManual': w.isManual,
-    'notes': w.notes,
-    'totalVolume': w.totalVolume,
-    'topSetsCount': w.topSetsCount,
-    'avgRIR': w.avgRIR,
-    'version': w.version,
-    'pendingSync': w.pendingSync,
-    'syncedAt': w.syncedAt?.toIso8601String(),
-  };
+  Map<String, dynamic> _workoutSessionToJson(WorkoutSession w) =>
+      workoutSessionSyncJson(
+        id: w.id,
+        userId: w.userId,
+        routineId: w.routineId,
+        startedAt: w.startedAt,
+        endedAt: w.endedAt,
+        isManual: w.isManual,
+        notes: w.notes,
+        gymId: w.gymId,
+        deviceId: w.deviceId,
+        totalVolume: w.totalVolume,
+        topSetsCount: w.topSetsCount,
+        avgRIR: w.avgRIR,
+        version: w.version,
+        pendingSync: w.pendingSync,
+        syncedAt: w.syncedAt,
+      );
 
   Map<String, dynamic> _techniqueBlockToJson(TechniqueBlock b) => {
     'id': b.id,

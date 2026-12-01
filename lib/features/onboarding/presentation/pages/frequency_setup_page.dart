@@ -21,7 +21,7 @@ class FrequencySetupPage extends ConsumerWidget {
     return SetupPageTemplate(
       title: 'Configuração Inicial',
       step: 1,
-      totalSteps: 3,
+      totalSteps: 2,
       onContinue: () {
         context.push('/home'); // vai para próxima página
       },
