@@ -57,7 +57,8 @@ class AppColors {
   static const backgroundLight = gray10;
   static const surfaceLight = white;
   static const textPrimaryLight = gray100;
-  static const textSecondaryLight = gray50;
+  /// gray70 sobre gray10 ≈ 6,3:1 (WCAG AA para texto normal).
+  static const textSecondaryLight = gray70;
 
   // Dark Theme
   static const primaryDark = Color(0xFF99B7FF);

@@ -15,8 +15,8 @@ class MethodologySetupPage extends ConsumerWidget {
 
     return SetupPageTemplate(
       title: 'Metodologia padrão',
-      step: 1,
-      totalSteps: 3,
+      step: 2,
+      totalSteps: 2,
       canContinue: state.canContinueMethod,
       onContinue: () {
         // ação de continuar

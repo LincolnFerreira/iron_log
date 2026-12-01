@@ -6,7 +6,7 @@ part of 'workout_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$workoutControllerHash() => r'ddbc607b530b9edc9dc1a492f18f63a536b10b96';
+String _$workoutControllerHash() => r'958a98e79f5d495da750f8c444687998c1a35f6a';
 
 /// See also [WorkoutController].
 @ProviderFor(WorkoutController)

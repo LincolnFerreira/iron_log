@@ -10,6 +10,7 @@ class WorkoutDrafts extends Table {
   TextColumn get routineId => text().nullable()();
   TextColumn get sessionId => text().nullable()();
   TextColumn get serverWorkoutId => text().nullable()();
+  TextColumn get clientMutationId => text().nullable()();
   TextColumn get snapshotJson => text()();
   TextColumn get apiPayloadJson => text().nullable()();
   DateTimeColumn get startedAt => dateTime()();

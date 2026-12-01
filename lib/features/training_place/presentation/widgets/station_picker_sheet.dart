@@ -1,7 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/features/training_place/domain/entities/exercise_station.dart';
+import 'package:iron_log/features/training_place/domain/station_gym_scope.dart';
 import 'package:iron_log/features/training_place/training_place_providers.dart';
+
+/// Única via de abertura do seletor de estações: resolve o escopo de academia,
+/// abre [StationPickerSheet] e registra o uso da estação escolhida
+/// (`touchStation`) antes de notificar via [onStation]. Resultado nulo
+/// (dispensar) não notifica.
+Future<void> openStationPicker({
+  required BuildContext context,
+  required WidgetRef ref,
+  required String exerciseId,
+  required void Function(String? stationId, String? stationNickname) onStation,
+}) async {
+  final repo = ref.read(trainingPlaceRepositoryProvider);
+  final scope = await stationGymScope(repo);
+  if (!context.mounted) return;
+  final picked = await showModalBottomSheet<ExerciseStation?>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => StationPickerSheet(
+      exerciseId: exerciseId,
+      gymId: scope.gymId,
+      includeUnscoped: scope.includeUnscoped,
+    ),
+  );
+  if (picked == null) return;
+  await repo.touchStation(picked.id);
+  onStation(picked.id, picked.nickname);
+}
 
 class StationPickerSheet extends ConsumerStatefulWidget {
   const StationPickerSheet({
@@ -127,6 +155,15 @@ class _StationPickerSheetState extends ConsumerState<StationPickerSheet> {
             const SizedBox(height: 12),
             if (_loading)
               const LinearProgressIndicator()
+            else if (_stations.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Nenhuma máquina cadastrada para este exercício — '
+                  'cadastre abaixo',
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                ),
+              )
             else
               for (final station in _stations)
                 ListTile(

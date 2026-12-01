@@ -78,7 +78,7 @@ void main() {
     expect(pending.first.apiPayloadJson, isNotNull);
   });
 
-  test('deleteAfterSuccessfulUpload removes draft row', () async {
+  test('deleteAfterSuccessfulUpload keeps the row out of the upload queue', () async {
     const userId = 'user-1';
     const draftId = 'draft-1';
     await repository.saveInProgress(buildDraft(id: draftId, userId: userId));
@@ -90,7 +90,9 @@ void main() {
 
     await repository.deleteAfterSuccessfulUpload(draftId);
 
-    expect(await repository.getById(draftId), isNull);
+    final stored = await repository.getById(draftId);
+    expect(stored, isNotNull);
+    expect(stored!.status, WorkoutDraftStatus.settled);
     expect(await repository.listPendingUpload(userId), isEmpty);
   });
 }

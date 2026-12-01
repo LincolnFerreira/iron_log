@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iron_log/core/app_colors.dart';
 import 'package:iron_log/core/extensions/string_extensions.dart';
 import 'package:iron_log/features/training_place/domain/entities/exercise_query_key.dart';
 import 'package:iron_log/features/training_place/domain/station_equipment_gate.dart';
+import 'package:iron_log/features/training_place/domain/station_gym_scope.dart';
 import 'package:iron_log/features/training_place/presentation/widgets/station_context_chip.dart';
+import 'package:iron_log/features/training_place/presentation/widgets/station_picker_sheet.dart';
+import 'package:iron_log/features/training_place/training_place_providers.dart';
 import 'package:iron_log/features/workout_day/domain/entities/series_entry.dart';
 import 'package:iron_log/features/workout_day/domain/entities/suggestion_result.dart';
 import 'package:iron_log/features/workout_day/domain/entities/technique_block.dart';
@@ -60,6 +64,10 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
   bool _isSuggestionExpanded = false;
   SuggestionResult? _suggestion;
 
+  /// 012: pré-seleção de estação única executada no máximo uma vez por
+  /// exercício deste card (comportamento migrado do StationContextChip).
+  bool _stationPreselected = false;
+
   @override
   void initState() {
     super.initState();
@@ -72,6 +80,38 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
     _notes = widget.exercise.notes ?? '';
     _blocks = _buildBlocks(widget.exercise);
     _series = TechniqueBlockMapper.flattenBlocks(_blocks).length;
+    _scheduleStationPreselect();
+  }
+
+  /// 012 (FR-08): pré-seleção automática quando há exatamente uma estação
+  /// candidata — sem exibir chip "vazio" e sem interação do usuário.
+  void _scheduleStationPreselect() {
+    if (_stationPreselected || widget.exercise.stationId != null) return;
+    if (ref.read(workoutScreenModeProvider) == WorkoutScreenMode.template) {
+      return;
+    }
+    if (!stationEquipmentRequiresStation(widget.exercise.equipmentName)) {
+      return;
+    }
+    _stationPreselected = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _preselectStation());
+  }
+
+  Future<void> _preselectStation() async {
+    if (!mounted || widget.exercise.stationId != null) return;
+    final repo = ref.read(trainingPlaceRepositoryProvider);
+    final scope = await stationGymScope(repo);
+    final stations = await repo.listStations(
+      exerciseId: widget.exercise.movementId,
+      gymId: scope.gymId,
+      includeUnscoped: scope.includeUnscoped,
+      limit: 1,
+    );
+    if (!mounted || stations.isEmpty || widget.exercise.stationId != null) {
+      return;
+    }
+    final station = stations.first;
+    _applyStation(station.id, station.nickname);
   }
 
   List<TechniqueBlock> _buildBlocks(WorkoutExercise exercise) {
@@ -168,6 +208,13 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
         }
       });
     }
+
+    // 012: exercício trocado dentro do card (movementId mudou) — permite
+    // nova pré-seleção para o novo movimento, se aplicável.
+    if (oldEx.movementId != newEx.movementId) {
+      _stationPreselected = false;
+      _scheduleStationPreselect();
+    }
   }
 
   @override
@@ -177,8 +224,8 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
       child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -199,9 +246,9 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                   index: widget.index!,
                   child: Container(
                     padding: const EdgeInsets.all(4),
-                    child: const Icon(
+                    child: Icon(
                       Icons.drag_indicator,
-                      color: Colors.grey,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       size: 20,
                     ),
                   ),
@@ -240,25 +287,74 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
               PopupMenuButton<String>(
                 onSelected: (value) => _handleMenuAction(value),
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
-                        Icon(Icons.edit, size: 18, color: Colors.blue),
+                        Icon(
+                          Icons.edit,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         SizedBox(width: 8),
                         Text('Editar'),
                       ],
                     ),
                   ),
+                  // 012: entrada de máquina pelo menu — sem CTA na fileira
+                  // de chips quando não há estação selecionada.
+                  if (_stationGateActive(ref)) ...[
+                    PopupMenuItem(
+                      value: 'choose_station',
+                      key: WorkoutTestKeys.chooseStationMenu,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.precision_manufacturing,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            widget.exercise.stationId == null
+                                ? 'Escolher máquina'
+                                : 'Alterar máquina',
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (widget.exercise.stationId != null)
+                      const PopupMenuItem(
+                        value: 'clear_station',
+                        key: WorkoutTestKeys.clearStationMenu,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.clear,
+                              size: 18,
+                              color: Colors.orange,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Remover máquina',
+                              style: TextStyle(color: Colors.orange),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                   if (widget.sessionId != null) ...[
                     const PopupMenuDivider(),
                     const PopupMenuItem(
                       value: 'remove',
                       child: Row(
                         children: [
-                          Icon(Icons.delete, color: Colors.red, size: 18),
+                          Icon(Icons.delete, color: AppColors.error, size: 18),
                           SizedBox(width: 8),
-                          Text('Remover', style: TextStyle(color: Colors.red)),
+                          Text(
+                            'Remover',
+                            style: const TextStyle(color: AppColors.error),
+                          ),
                         ],
                       ),
                     ),
@@ -277,7 +373,10 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
               Expanded(
                 child: Text(
                   widget.exercise.muscles,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               _buildWeightUnitToggle(ref),
@@ -438,7 +537,9 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
               : null,
         ),
         const SizedBox(width: 8),
-        if (_showsStationChip(ref)) ...[
+        // 012: chip somente com estação selecionada — sem CTA "Escolher
+        // máquina" quando stationId == null (a escolha vive no menu ⋮).
+        if (_stationGateActive(ref) && widget.exercise.stationId != null) ...[
           StationContextChip(
             exercise: widget.exercise,
             onStation: _applyStation,
@@ -515,9 +616,9 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade300),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -530,13 +631,16 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                   fontWeight: unit == u ? FontWeight.w600 : FontWeight.normal,
                   color: unit == u
                       ? Theme.of(context).colorScheme.primary
-                      : Colors.grey.shade400,
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               if (u != WeightUnit.values.last)
                 Text(
                   ' / ',
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
                 ),
             ];
           }).toList(),
@@ -549,6 +653,17 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
     switch (action) {
       case 'edit':
         _showEditOptions();
+        break;
+      case 'choose_station':
+        openStationPicker(
+          context: context,
+          ref: ref,
+          exerciseId: widget.exercise.movementId,
+          onStation: _applyStation,
+        );
+        break;
+      case 'clear_station':
+        _applyStation(null, null);
         break;
       case 'remove':
         if (widget.sessionId != null) {
@@ -564,11 +679,11 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
           ),
         ),
         padding: const EdgeInsets.all(20),
@@ -579,7 +694,7 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
             // Header
             Row(
               children: [
-                Icon(Icons.edit, color: Colors.blue.shade600),
+                Icon(Icons.edit, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -624,8 +739,8 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
   }) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Colors.blue.shade50,
-        child: Icon(icon, color: Colors.blue.shade600, size: 20),
+        backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+        child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
       ),
       title: Text(title),
       subtitle: Text(subtitle),
@@ -641,11 +756,11 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
           ),
         ),
         padding: EdgeInsets.only(
@@ -662,7 +777,10 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
               // Header
               Row(
                 children: [
-                  Icon(Icons.edit_note, color: Colors.blue.shade600),
+                  Icon(
+                    Icons.edit_note,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
@@ -752,7 +870,7 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.orange.shade600),
+            Icon(Icons.warning_amber_rounded, color: AppColors.warning),
             const SizedBox(width: 12),
             const Text('Remover Exercício'),
           ],
@@ -766,15 +884,15 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.shade200),
+                color: AppColors.error.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.info_outline,
-                    color: Colors.red.shade600,
+                    color: AppColors.error,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -800,8 +918,8 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
               _removeExercise();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.white,
             ),
             child: const Text('Remover'),
           ),
@@ -850,7 +968,10 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
     }
   }
 
-  bool _showsStationChip(WidgetRef ref) {
+  /// 012: gate único de elegibilidade de máquina — mesma regra de antes
+  /// (fora do modo template && equipamento exige estação). Usado pelo menu
+  /// e pela fileira de chips.
+  bool _stationGateActive(WidgetRef ref) {
     final mode = ref.watch(workoutScreenModeProvider);
     if (mode == WorkoutScreenMode.template) return false;
     return stationEquipmentRequiresStation(widget.exercise.equipmentName);
@@ -892,6 +1013,9 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
   }
 
   void _pushExercise(WorkoutExercise updated) {
+    // 012: notifica portadores que renderizam o card de forma controlada
+    // (callback opcional da API pública; callers atuais não passam).
+    widget.onExerciseUpdated?.call(updated);
     final mode = ref.read(workoutScreenModeProvider);
     final notifier = ref.read(workoutDayExercisesProvider.notifier);
 

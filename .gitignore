@@ -34,6 +34,7 @@ dart_defines.dev.json
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
+.flutter-sdk/
 /build/*
 
 # Keep the PWA build output tracked: do not ignore build/web
@@ -119,3 +120,5 @@ npm-debug.log
 yarn-error.log
 package-lock.json
 pnpm-lock.yaml
+.vercel
+.env*

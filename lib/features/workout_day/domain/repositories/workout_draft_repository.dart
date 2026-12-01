@@ -9,6 +9,9 @@ abstract class WorkoutDraftRepository {
 
   Future<void> saveInProgress(WorkoutDraft draft);
 
+  /// Persists one creation key on the draft and returns it for the first POST.
+  Future<String?> ensureCreateMutationId(String draftId);
+
   Future<void> markPendingUpload({
     required String draftId,
     required Map<String, dynamic> apiPayload,

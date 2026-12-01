@@ -55,16 +55,17 @@ class WorkoutLogService {
       sessionId: sessionId,
       gymId: gymId,
     );
+    final body = await _payloadWithCreateKey(payload, draftId);
 
     try {
-      final data = await postRaw(payload);
+      final data = await postRaw(body);
       return data['workoutId'] as String;
     } on DioException catch (e) {
       await _handleUploadFailure(
         e: e,
         draftId: draftId,
         markPendingOnFailure: markPendingOnFailure,
-        payload: payload,
+        payload: body,
         operation: PendingOperation.create,
         serverWorkoutId: null,
         endedAt: endedAt,
@@ -158,6 +159,17 @@ class WorkoutLogService {
           .map((e) => _exerciseToDto(e.value, order: e.key + 1))
           .toList(),
     };
+  }
+
+  Future<Map<String, dynamic>> _payloadWithCreateKey(
+    Map<String, dynamic> payload,
+    String? draftId,
+  ) async {
+    final drafts = _drafts;
+    if (drafts == null || draftId == null || draftId.isEmpty) return payload;
+    final key = await drafts.ensureCreateMutationId(draftId);
+    if (key == null || key.isEmpty) return payload;
+    return {...payload, 'clientMutationId': key};
   }
 
   Future<Map<String, dynamic>> postRaw(Map<String, dynamic> payload) async {

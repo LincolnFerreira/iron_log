@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iron_log/core/app_colors.dart';
 
 /// Design tokens espelhando o CSS do IronLog (settings e telas afins).
 class IronTokens {
@@ -38,16 +39,21 @@ class IronTokens {
   static const text2Light = Color(0xFF50505E);
   static const text3Light = Color(0xFF9090A0);
 
-  static Color accent(bool dark) => dark ? accentDark : accentLight;
-  static Color bg(bool dark) => dark ? bgDark : bgLight;
-  static Color s1(bool dark) => dark ? s1Dark : s1Light;
-  static Color s2(bool dark) => dark ? s2Dark : s2Light;
-  static Color s3(bool dark) => dark ? s3Dark : s3Light;
-  static Color border(bool dark) => dark ? borderDark : borderLight;
-  static Color border2(bool dark) => dark ? border2Dark : border2Light;
-  static Color text(bool dark) => dark ? textDark : textLight;
-  static Color text2(bool dark) => dark ? text2Dark : text2Light;
-  static Color text3(bool dark) => dark ? text3Dark : text3Light;
-  static Color greenC(bool dark) => dark ? green : greenLight;
-  static Color redC(bool dark) => dark ? red : redLight;
+  static Color accent(bool dark) =>
+      dark ? AppColors.primaryDark : AppColors.primaryLight;
+  static Color bg(bool dark) =>
+      dark ? AppColors.backgroundDark : AppColors.backgroundLight;
+  static Color s1(bool dark) =>
+      dark ? AppColors.surfaceDark : AppColors.surfaceLight;
+  static Color s2(bool dark) => dark ? AppColors.dark40 : AppColors.gray20;
+  static Color s3(bool dark) => dark ? AppColors.dark50 : AppColors.gray30;
+  static Color border(bool dark) => dark ? AppColors.dark40 : AppColors.gray30;
+  static Color border2(bool dark) => dark ? AppColors.dark50 : AppColors.gray40;
+  static Color text(bool dark) =>
+      dark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
+  static Color text2(bool dark) =>
+      dark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+  static Color text3(bool dark) => dark ? AppColors.gray40 : AppColors.gray60;
+  static Color greenC(bool dark) => AppColors.success;
+  static Color redC(bool dark) => AppColors.error;
 }

@@ -1,7 +1,8 @@
 enum WorkoutDraftStatus {
   inProgress,
   pendingUpload,
-  failedValidation;
+  failedValidation,
+  settled;
 
   String get storageValue => name;
 
@@ -25,6 +26,12 @@ enum PendingOperation {
       orElse: () => PendingOperation.create,
     );
   }
+}
+
+/// Reuses [existing] for retries. A new creation gets [generate] exactly once.
+String ensureClientMutationId(String? existing, String Function() generate) {
+  if (existing != null && existing.isNotEmpty) return existing;
+  return generate();
 }
 
 class DraftUploadError {

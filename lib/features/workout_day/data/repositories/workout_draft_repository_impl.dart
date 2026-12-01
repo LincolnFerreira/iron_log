@@ -36,6 +36,26 @@ class WorkoutDraftRepositoryImpl implements WorkoutDraftRepository {
   }
 
   @override
+  Future<String?> ensureCreateMutationId(String draftId) async {
+    final existing = await _local.getById(draftId);
+    if (existing == null) return null;
+    final mutationId = ensureClientMutationId(
+      existing.clientMutationId,
+      _newMutationId,
+    );
+    if (existing.clientMutationId != mutationId) {
+      await _local.updateById(
+        draftId,
+        WorkoutDraftsCompanion(
+          clientMutationId: Value(mutationId),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    }
+    return mutationId;
+  }
+
+  @override
   Future<void> markPendingUpload({
     required String draftId,
     required Map<String, dynamic> apiPayload,
@@ -47,15 +67,26 @@ class WorkoutDraftRepositoryImpl implements WorkoutDraftRepository {
     final existing = await _local.getById(draftId);
     if (existing == null) return;
 
+    final mutationId = operation == PendingOperation.create
+        ? ensureClientMutationId(existing.clientMutationId, _newMutationId)
+        : existing.clientMutationId;
+    final payload = Map<String, dynamic>.from(apiPayload);
+    if (mutationId != null && mutationId.isNotEmpty) {
+      payload['clientMutationId'] = mutationId;
+    }
+
     await _local.updateById(
       draftId,
       WorkoutDraftsCompanion(
         status: const Value('pendingUpload'),
         pendingOperation: Value(operation.storageValue),
+        clientMutationId: mutationId == null
+            ? const Value.absent()
+            : Value(mutationId),
         serverWorkoutId: serverWorkoutId == null
             ? const Value.absent()
             : Value(serverWorkoutId),
-        apiPayloadJson: Value(jsonEncode(apiPayload)),
+        apiPayloadJson: Value(jsonEncode(payload)),
         endedAt: endedAt == null ? const Value.absent() : Value(endedAt),
         lastErrorType: error?.type == null
             ? const Value.absent()
@@ -71,8 +102,17 @@ class WorkoutDraftRepositoryImpl implements WorkoutDraftRepository {
 
   @override
   Future<void> deleteAfterSuccessfulUpload(String draftId) async {
-    await _local.deleteById(draftId);
+    await _local.updateById(
+      draftId,
+      WorkoutDraftsCompanion(
+        status: const Value('settled'),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
+
+  String _newMutationId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(this)}';
 
   @override
   Future<void> recordUploadFailure(String draftId, DraftUploadError error) async {

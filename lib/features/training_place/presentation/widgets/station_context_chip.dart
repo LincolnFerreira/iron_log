@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:iron_log/features/training_place/domain/entities/exercise_station.dart';
 import 'package:iron_log/features/training_place/presentation/widgets/station_picker_sheet.dart';
-import 'package:iron_log/features/training_place/training_place_providers.dart';
 import 'package:iron_log/features/workout_day/domain/entities/workout_exercise.dart';
+import 'package:iron_log/features/workout_day/presentation/workout_test_keys.dart';
 
-class StationContextChip extends ConsumerStatefulWidget {
+/// Chip de contexto da estação associada ao exercício.
+///
+/// Contrato (012): renderizado SOMENTE quando `exercise.stationId != null` —
+/// identifica a máquina pelo nickname e abre o seletor no toque para troca.
+/// A limpeza da associação ficou no menu ⋮ do card ("Remover máquina"); o
+/// long-press foi removido. O CTA "Escolher máquina" não existe mais aqui.
+class StationContextChip extends ConsumerWidget {
   const StationContextChip({
     super.key,
     required this.exercise,
@@ -15,76 +20,24 @@ class StationContextChip extends ConsumerStatefulWidget {
   final WorkoutExercise exercise;
   final void Function(String? stationId, String? stationNickname) onStation;
 
-  @override
-  ConsumerState<StationContextChip> createState() => _StationContextChipState();
-}
-
-class _StationContextChipState extends ConsumerState<StationContextChip> {
-  var _preselected = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.exercise.stationId == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _preselect());
-    }
-  }
-
-  Future<void> _preselect() async {
-    if (_preselected || widget.exercise.stationId != null) return;
-    _preselected = true;
-    final repo = ref.read(trainingPlaceRepositoryProvider);
-    final gyms = await repo.listGyms();
-    final gymId = gyms.length == 1
-        ? gyms.first.id
-        : gyms.length > 1
-            ? await repo.gymIdForWorkout()
-            : null;
-    final stations = await repo.listStations(
-      exerciseId: widget.exercise.movementId,
-      gymId: gymId,
-      includeUnscoped: gyms.length <= 1,
-      limit: 1,
-    );
-    if (!mounted || stations.isEmpty || widget.exercise.stationId != null) {
-      return;
-    }
-    final station = stations.first;
-    widget.onStation(station.id, station.nickname);
-  }
-
-  Future<void> _open() async {
-    final repo = ref.read(trainingPlaceRepositoryProvider);
-    final gyms = await repo.listGyms();
-    final gymId = gyms.length == 1
-        ? gyms.first.id
-        : gyms.length > 1
-            ? await repo.gymIdForWorkout()
-            : null;
-    if (!mounted) return;
-    final picked = await showModalBottomSheet<ExerciseStation?>(
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    await openStationPicker(
       context: context,
-      isScrollControlled: true,
-      builder: (context) => StationPickerSheet(
-        exerciseId: widget.exercise.movementId,
-        gymId: gymId,
-        includeUnscoped: gyms.length <= 1,
-      ),
+      ref: ref,
+      exerciseId: exercise.movementId,
+      onStation: onStation,
     );
-    if (picked == null) return;
-    await repo.touchStation(picked.id);
-    widget.onStation(picked.id, picked.nickname);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final label = widget.exercise.stationNickname ??
-        (widget.exercise.stationId == null ? 'Escolher máquina' : 'Máquina');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final label = exercise.stationNickname ?? 'Máquina';
     return GestureDetector(
-      onTap: _open,
-      onLongPress: widget.exercise.stationId == null
-          ? null
-          : () => widget.onStation(null, null),
+      key: WorkoutTestKeys.stationChip,
+      onTap: () => _open(context, ref),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(

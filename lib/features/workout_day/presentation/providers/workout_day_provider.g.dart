@@ -7,7 +7,7 @@ part of 'workout_day_provider.dart';
 // **************************************************************************
 
 String _$workoutDayExercisesHash() =>
-    r'0e71205cdf6f94ec773b83039c7940f0a97ccdbe';
+    r'03da0ae4d6f4b9e70a2a22a56a6688f50ff3bbd3';
 
 /// See also [WorkoutDayExercises].
 @ProviderFor(WorkoutDayExercises)

@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +59,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 6) {
             await customStatement('DROP TABLE IF EXISTS api_error_logs');
+          }
+          if (from < 9) {
+            await m.addColumn(workoutSessions, workoutSessions.isActive);
+            await m.addColumn(workoutDrafts, workoutDrafts.clientMutationId);
           }
           if (from < 8) {
             await m.createTable(gyms);

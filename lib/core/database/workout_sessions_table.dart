@@ -10,6 +10,7 @@ class WorkoutSessions extends Table {
   TextColumn get notes => text().nullable()();
   TextColumn get gymId => text().nullable()();
   TextColumn get deviceId => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   // Summary metrics
   RealColumn get totalVolume => real().nullable()();

@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Iron Log</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2196F3">
+    <meta name="theme-color" content="#F5F7FA">
     <meta name="google-signin-client_id" content="222174717889-qcdugbpqpmebh8j86q2t0rhfjqi48s64.apps.googleusercontent.com">
-    <link rel="icon" href="icons/icon.svg">
+    <link rel="icon" href="icons/Icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/Icon-192.png">
     <style>body{margin:0}</style>
     
   
@@ -27,61 +27,48 @@
   
   
   <style id="splash-screen-style">
-    html {
-      height: 100%
-    }
-
-    body {
+    html, body {
+      height: 100%;
       margin: 0;
-      min-height: 100%;
-      background-color: #FFFFFF;
-          background-size: 100% 100%;
+      background: #F5F7FA;
     }
 
-    .center {
-      margin: 0;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background: #F5F7FA;
     }
 
-    .contain {
-      display:block;
-      width:100%; height:100%;
+    #splash img {
+      width: 88px;
+      height: 88px;
       object-fit: contain;
     }
 
-    .stretch {
-      display:block;
-      width:100%; height:100%;
+    .boot-spinner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #D3D9E0;
+      border-top-color: #2E5BFF;
+      animation: iron-boot-spin 0.8s linear infinite;
     }
 
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
+    @keyframes iron-boot-spin {
+      to { transform: rotate(360deg); }
     }
 
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
-    }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-    }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
+    @media (prefers-color-scheme: dark) {
+      html, body, #splash { background: #121212; }
+      .boot-spinner {
+        border-color: #363636;
+        border-top-color: #99B7FF;
+      }
     }
   </style>
   <script id="splash-screen-script">
@@ -93,11 +80,10 @@
   </script>
 </head>
   <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="contain" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  <div id="splash" role="status" aria-label="Carregando">
+      <img src="icons/Icon-192.png" alt="" width="88" height="88">
+      <span class="boot-spinner"></span>
+  </div>
   
   
   

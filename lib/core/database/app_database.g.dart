@@ -3364,6 +3364,21 @@ class $WorkoutSessionsTable extends WorkoutSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _totalVolumeMeta = const VerificationMeta(
     'totalVolume',
   );
@@ -3468,6 +3483,7 @@ class $WorkoutSessionsTable extends WorkoutSessions
     notes,
     gymId,
     deviceId,
+    isActive,
     totalVolume,
     topSetsCount,
     avgRIR,
@@ -3542,6 +3558,12 @@ class $WorkoutSessionsTable extends WorkoutSessions
       context.handle(
         _deviceIdMeta,
         deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
     if (data.containsKey('total_volume')) {
@@ -3646,6 +3668,10 @@ class $WorkoutSessionsTable extends WorkoutSessions
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
       totalVolume: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}total_volume'],
@@ -3697,6 +3723,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
   final String? notes;
   final String? gymId;
   final String? deviceId;
+  final bool isActive;
   final double? totalVolume;
   final int? topSetsCount;
   final double? avgRIR;
@@ -3715,6 +3742,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     this.notes,
     this.gymId,
     this.deviceId,
+    required this.isActive,
     this.totalVolume,
     this.topSetsCount,
     this.avgRIR,
@@ -3746,6 +3774,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     if (!nullToAbsent || deviceId != null) {
       map['device_id'] = Variable<String>(deviceId);
     }
+    map['is_active'] = Variable<bool>(isActive);
     if (!nullToAbsent || totalVolume != null) {
       map['total_volume'] = Variable<double>(totalVolume);
     }
@@ -3786,6 +3815,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       deviceId: deviceId == null && nullToAbsent
           ? const Value.absent()
           : Value(deviceId),
+      isActive: Value(isActive),
       totalVolume: totalVolume == null && nullToAbsent
           ? const Value.absent()
           : Value(totalVolume),
@@ -3820,6 +3850,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       notes: serializer.fromJson<String?>(json['notes']),
       gymId: serializer.fromJson<String?>(json['gymId']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
       totalVolume: serializer.fromJson<double?>(json['totalVolume']),
       topSetsCount: serializer.fromJson<int?>(json['topSetsCount']),
       avgRIR: serializer.fromJson<double?>(json['avgRIR']),
@@ -3843,6 +3874,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       'notes': serializer.toJson<String?>(notes),
       'gymId': serializer.toJson<String?>(gymId),
       'deviceId': serializer.toJson<String?>(deviceId),
+      'isActive': serializer.toJson<bool>(isActive),
       'totalVolume': serializer.toJson<double?>(totalVolume),
       'topSetsCount': serializer.toJson<int?>(topSetsCount),
       'avgRIR': serializer.toJson<double?>(avgRIR),
@@ -3864,6 +3896,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     Value<String?> notes = const Value.absent(),
     Value<String?> gymId = const Value.absent(),
     Value<String?> deviceId = const Value.absent(),
+    bool? isActive,
     Value<double?> totalVolume = const Value.absent(),
     Value<int?> topSetsCount = const Value.absent(),
     Value<double?> avgRIR = const Value.absent(),
@@ -3882,6 +3915,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     notes: notes.present ? notes.value : this.notes,
     gymId: gymId.present ? gymId.value : this.gymId,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    isActive: isActive ?? this.isActive,
     totalVolume: totalVolume.present ? totalVolume.value : this.totalVolume,
     topSetsCount: topSetsCount.present ? topSetsCount.value : this.topSetsCount,
     avgRIR: avgRIR.present ? avgRIR.value : this.avgRIR,
@@ -3902,6 +3936,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       notes: data.notes.present ? data.notes.value : this.notes,
       gymId: data.gymId.present ? data.gymId.value : this.gymId,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
       totalVolume: data.totalVolume.present
           ? data.totalVolume.value
           : this.totalVolume,
@@ -3931,6 +3966,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           ..write('notes: $notes, ')
           ..write('gymId: $gymId, ')
           ..write('deviceId: $deviceId, ')
+          ..write('isActive: $isActive, ')
           ..write('totalVolume: $totalVolume, ')
           ..write('topSetsCount: $topSetsCount, ')
           ..write('avgRIR: $avgRIR, ')
@@ -3954,6 +3990,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     notes,
     gymId,
     deviceId,
+    isActive,
     totalVolume,
     topSetsCount,
     avgRIR,
@@ -3976,6 +4013,7 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           other.notes == this.notes &&
           other.gymId == this.gymId &&
           other.deviceId == this.deviceId &&
+          other.isActive == this.isActive &&
           other.totalVolume == this.totalVolume &&
           other.topSetsCount == this.topSetsCount &&
           other.avgRIR == this.avgRIR &&
@@ -3996,6 +4034,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
   final Value<String?> notes;
   final Value<String?> gymId;
   final Value<String?> deviceId;
+  final Value<bool> isActive;
   final Value<double?> totalVolume;
   final Value<int?> topSetsCount;
   final Value<double?> avgRIR;
@@ -4015,6 +4054,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     this.notes = const Value.absent(),
     this.gymId = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.totalVolume = const Value.absent(),
     this.topSetsCount = const Value.absent(),
     this.avgRIR = const Value.absent(),
@@ -4035,6 +4075,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     this.notes = const Value.absent(),
     this.gymId = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.totalVolume = const Value.absent(),
     this.topSetsCount = const Value.absent(),
     this.avgRIR = const Value.absent(),
@@ -4056,6 +4097,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Expression<String>? notes,
     Expression<String>? gymId,
     Expression<String>? deviceId,
+    Expression<bool>? isActive,
     Expression<double>? totalVolume,
     Expression<int>? topSetsCount,
     Expression<double>? avgRIR,
@@ -4076,6 +4118,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
       if (notes != null) 'notes': notes,
       if (gymId != null) 'gym_id': gymId,
       if (deviceId != null) 'device_id': deviceId,
+      if (isActive != null) 'is_active': isActive,
       if (totalVolume != null) 'total_volume': totalVolume,
       if (topSetsCount != null) 'top_sets_count': topSetsCount,
       if (avgRIR != null) 'avg_r_i_r': avgRIR,
@@ -4098,6 +4141,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Value<String?>? notes,
     Value<String?>? gymId,
     Value<String?>? deviceId,
+    Value<bool>? isActive,
     Value<double?>? totalVolume,
     Value<int?>? topSetsCount,
     Value<double?>? avgRIR,
@@ -4118,6 +4162,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
       notes: notes ?? this.notes,
       gymId: gymId ?? this.gymId,
       deviceId: deviceId ?? this.deviceId,
+      isActive: isActive ?? this.isActive,
       totalVolume: totalVolume ?? this.totalVolume,
       topSetsCount: topSetsCount ?? this.topSetsCount,
       avgRIR: avgRIR ?? this.avgRIR,
@@ -4159,6 +4204,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     }
     if (deviceId.present) {
       map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
     }
     if (totalVolume.present) {
       map['total_volume'] = Variable<double>(totalVolume.value);
@@ -4202,6 +4250,7 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
           ..write('notes: $notes, ')
           ..write('gymId: $gymId, ')
           ..write('deviceId: $deviceId, ')
+          ..write('isActive: $isActive, ')
           ..write('totalVolume: $totalVolume, ')
           ..write('topSetsCount: $topSetsCount, ')
           ..write('avgRIR: $avgRIR, ')
@@ -7461,6 +7510,17 @@ class $WorkoutDraftsTable extends WorkoutDrafts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _clientMutationIdMeta = const VerificationMeta(
+    'clientMutationId',
+  );
+  @override
+  late final GeneratedColumn<String> clientMutationId = GeneratedColumn<String>(
+    'client_mutation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _snapshotJsonMeta = const VerificationMeta(
     'snapshotJson',
   );
@@ -7605,6 +7665,7 @@ class $WorkoutDraftsTable extends WorkoutDrafts
     routineId,
     sessionId,
     serverWorkoutId,
+    clientMutationId,
     snapshotJson,
     apiPayloadJson,
     startedAt,
@@ -7680,6 +7741,15 @@ class $WorkoutDraftsTable extends WorkoutDrafts
         serverWorkoutId.isAcceptableOrUnknown(
           data['server_workout_id']!,
           _serverWorkoutIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('client_mutation_id')) {
+      context.handle(
+        _clientMutationIdMeta,
+        clientMutationId.isAcceptableOrUnknown(
+          data['client_mutation_id']!,
+          _clientMutationIdMeta,
         ),
       );
     }
@@ -7817,6 +7887,10 @@ class $WorkoutDraftsTable extends WorkoutDrafts
         DriftSqlType.string,
         data['${effectivePrefix}server_workout_id'],
       ),
+      clientMutationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_mutation_id'],
+      ),
       snapshotJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_json'],
@@ -7882,6 +7956,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
   final String? routineId;
   final String? sessionId;
   final String? serverWorkoutId;
+  final String? clientMutationId;
   final String snapshotJson;
   final String? apiPayloadJson;
   final DateTime startedAt;
@@ -7902,6 +7977,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
     this.routineId,
     this.sessionId,
     this.serverWorkoutId,
+    this.clientMutationId,
     required this.snapshotJson,
     this.apiPayloadJson,
     required this.startedAt,
@@ -7930,6 +8006,9 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
     }
     if (!nullToAbsent || serverWorkoutId != null) {
       map['server_workout_id'] = Variable<String>(serverWorkoutId);
+    }
+    if (!nullToAbsent || clientMutationId != null) {
+      map['client_mutation_id'] = Variable<String>(clientMutationId);
     }
     map['snapshot_json'] = Variable<String>(snapshotJson);
     if (!nullToAbsent || apiPayloadJson != null) {
@@ -7979,6 +8058,9 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
       serverWorkoutId: serverWorkoutId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverWorkoutId),
+      clientMutationId: clientMutationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientMutationId),
       snapshotJson: Value(snapshotJson),
       apiPayloadJson: apiPayloadJson == null && nullToAbsent
           ? const Value.absent()
@@ -8024,6 +8106,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
       routineId: serializer.fromJson<String?>(json['routineId']),
       sessionId: serializer.fromJson<String?>(json['sessionId']),
       serverWorkoutId: serializer.fromJson<String?>(json['serverWorkoutId']),
+      clientMutationId: serializer.fromJson<String?>(json['clientMutationId']),
       snapshotJson: serializer.fromJson<String>(json['snapshotJson']),
       apiPayloadJson: serializer.fromJson<String?>(json['apiPayloadJson']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
@@ -8053,6 +8136,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
       'routineId': serializer.toJson<String?>(routineId),
       'sessionId': serializer.toJson<String?>(sessionId),
       'serverWorkoutId': serializer.toJson<String?>(serverWorkoutId),
+      'clientMutationId': serializer.toJson<String?>(clientMutationId),
       'snapshotJson': serializer.toJson<String>(snapshotJson),
       'apiPayloadJson': serializer.toJson<String?>(apiPayloadJson),
       'startedAt': serializer.toJson<DateTime>(startedAt),
@@ -8078,6 +8162,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
     Value<String?> routineId = const Value.absent(),
     Value<String?> sessionId = const Value.absent(),
     Value<String?> serverWorkoutId = const Value.absent(),
+    Value<String?> clientMutationId = const Value.absent(),
     String? snapshotJson,
     Value<String?> apiPayloadJson = const Value.absent(),
     DateTime? startedAt,
@@ -8100,6 +8185,9 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
     serverWorkoutId: serverWorkoutId.present
         ? serverWorkoutId.value
         : this.serverWorkoutId,
+    clientMutationId: clientMutationId.present
+        ? clientMutationId.value
+        : this.clientMutationId,
     snapshotJson: snapshotJson ?? this.snapshotJson,
     apiPayloadJson: apiPayloadJson.present
         ? apiPayloadJson.value
@@ -8138,6 +8226,9 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
       serverWorkoutId: data.serverWorkoutId.present
           ? data.serverWorkoutId.value
           : this.serverWorkoutId,
+      clientMutationId: data.clientMutationId.present
+          ? data.clientMutationId.value
+          : this.clientMutationId,
       snapshotJson: data.snapshotJson.present
           ? data.snapshotJson.value
           : this.snapshotJson,
@@ -8179,6 +8270,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
           ..write('routineId: $routineId, ')
           ..write('sessionId: $sessionId, ')
           ..write('serverWorkoutId: $serverWorkoutId, ')
+          ..write('clientMutationId: $clientMutationId, ')
           ..write('snapshotJson: $snapshotJson, ')
           ..write('apiPayloadJson: $apiPayloadJson, ')
           ..write('startedAt: $startedAt, ')
@@ -8204,6 +8296,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
     routineId,
     sessionId,
     serverWorkoutId,
+    clientMutationId,
     snapshotJson,
     apiPayloadJson,
     startedAt,
@@ -8228,6 +8321,7 @@ class WorkoutDraftRow extends DataClass implements Insertable<WorkoutDraftRow> {
           other.routineId == this.routineId &&
           other.sessionId == this.sessionId &&
           other.serverWorkoutId == this.serverWorkoutId &&
+          other.clientMutationId == this.clientMutationId &&
           other.snapshotJson == this.snapshotJson &&
           other.apiPayloadJson == this.apiPayloadJson &&
           other.startedAt == this.startedAt &&
@@ -8250,6 +8344,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
   final Value<String?> routineId;
   final Value<String?> sessionId;
   final Value<String?> serverWorkoutId;
+  final Value<String?> clientMutationId;
   final Value<String> snapshotJson;
   final Value<String?> apiPayloadJson;
   final Value<DateTime> startedAt;
@@ -8271,6 +8366,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
     this.routineId = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.serverWorkoutId = const Value.absent(),
+    this.clientMutationId = const Value.absent(),
     this.snapshotJson = const Value.absent(),
     this.apiPayloadJson = const Value.absent(),
     this.startedAt = const Value.absent(),
@@ -8293,6 +8389,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
     this.routineId = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.serverWorkoutId = const Value.absent(),
+    this.clientMutationId = const Value.absent(),
     required String snapshotJson,
     this.apiPayloadJson = const Value.absent(),
     required DateTime startedAt,
@@ -8320,6 +8417,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
     Expression<String>? routineId,
     Expression<String>? sessionId,
     Expression<String>? serverWorkoutId,
+    Expression<String>? clientMutationId,
     Expression<String>? snapshotJson,
     Expression<String>? apiPayloadJson,
     Expression<DateTime>? startedAt,
@@ -8342,6 +8440,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
       if (routineId != null) 'routine_id': routineId,
       if (sessionId != null) 'session_id': sessionId,
       if (serverWorkoutId != null) 'server_workout_id': serverWorkoutId,
+      if (clientMutationId != null) 'client_mutation_id': clientMutationId,
       if (snapshotJson != null) 'snapshot_json': snapshotJson,
       if (apiPayloadJson != null) 'api_payload_json': apiPayloadJson,
       if (startedAt != null) 'started_at': startedAt,
@@ -8368,6 +8467,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
     Value<String?>? routineId,
     Value<String?>? sessionId,
     Value<String?>? serverWorkoutId,
+    Value<String?>? clientMutationId,
     Value<String>? snapshotJson,
     Value<String?>? apiPayloadJson,
     Value<DateTime>? startedAt,
@@ -8390,6 +8490,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
       routineId: routineId ?? this.routineId,
       sessionId: sessionId ?? this.sessionId,
       serverWorkoutId: serverWorkoutId ?? this.serverWorkoutId,
+      clientMutationId: clientMutationId ?? this.clientMutationId,
       snapshotJson: snapshotJson ?? this.snapshotJson,
       apiPayloadJson: apiPayloadJson ?? this.apiPayloadJson,
       startedAt: startedAt ?? this.startedAt,
@@ -8430,6 +8531,9 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
     }
     if (serverWorkoutId.present) {
       map['server_workout_id'] = Variable<String>(serverWorkoutId.value);
+    }
+    if (clientMutationId.present) {
+      map['client_mutation_id'] = Variable<String>(clientMutationId.value);
     }
     if (snapshotJson.present) {
       map['snapshot_json'] = Variable<String>(snapshotJson.value);
@@ -8485,6 +8589,7 @@ class WorkoutDraftsCompanion extends UpdateCompanion<WorkoutDraftRow> {
           ..write('routineId: $routineId, ')
           ..write('sessionId: $sessionId, ')
           ..write('serverWorkoutId: $serverWorkoutId, ')
+          ..write('clientMutationId: $clientMutationId, ')
           ..write('snapshotJson: $snapshotJson, ')
           ..write('apiPayloadJson: $apiPayloadJson, ')
           ..write('startedAt: $startedAt, ')
@@ -11371,6 +11476,7 @@ typedef $$WorkoutSessionsTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<String?> gymId,
       Value<String?> deviceId,
+      Value<bool> isActive,
       Value<double?> totalVolume,
       Value<int?> topSetsCount,
       Value<double?> avgRIR,
@@ -11392,6 +11498,7 @@ typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<String?> gymId,
       Value<String?> deviceId,
+      Value<bool> isActive,
       Value<double?> totalVolume,
       Value<int?> topSetsCount,
       Value<double?> avgRIR,
@@ -11454,6 +11561,11 @@ class $$WorkoutSessionsTableFilterComposer
 
   ColumnFilters<String> get deviceId => $composableBuilder(
     column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11552,6 +11664,11 @@ class $$WorkoutSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get totalVolume => $composableBuilder(
     column: $table.totalVolume,
     builder: (column) => ColumnOrderings(column),
@@ -11628,6 +11745,9 @@ class $$WorkoutSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
 
   GeneratedColumn<double> get totalVolume => $composableBuilder(
     column: $table.totalVolume,
@@ -11706,6 +11826,7 @@ class $$WorkoutSessionsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> gymId = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<double?> totalVolume = const Value.absent(),
                 Value<int?> topSetsCount = const Value.absent(),
                 Value<double?> avgRIR = const Value.absent(),
@@ -11725,6 +11846,7 @@ class $$WorkoutSessionsTableTableManager
                 notes: notes,
                 gymId: gymId,
                 deviceId: deviceId,
+                isActive: isActive,
                 totalVolume: totalVolume,
                 topSetsCount: topSetsCount,
                 avgRIR: avgRIR,
@@ -11746,6 +11868,7 @@ class $$WorkoutSessionsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> gymId = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<double?> totalVolume = const Value.absent(),
                 Value<int?> topSetsCount = const Value.absent(),
                 Value<double?> avgRIR = const Value.absent(),
@@ -11765,6 +11888,7 @@ class $$WorkoutSessionsTableTableManager
                 notes: notes,
                 gymId: gymId,
                 deviceId: deviceId,
+                isActive: isActive,
                 totalVolume: totalVolume,
                 topSetsCount: topSetsCount,
                 avgRIR: avgRIR,
@@ -13281,6 +13405,7 @@ typedef $$WorkoutDraftsTableCreateCompanionBuilder =
       Value<String?> routineId,
       Value<String?> sessionId,
       Value<String?> serverWorkoutId,
+      Value<String?> clientMutationId,
       required String snapshotJson,
       Value<String?> apiPayloadJson,
       required DateTime startedAt,
@@ -13304,6 +13429,7 @@ typedef $$WorkoutDraftsTableUpdateCompanionBuilder =
       Value<String?> routineId,
       Value<String?> sessionId,
       Value<String?> serverWorkoutId,
+      Value<String?> clientMutationId,
       Value<String> snapshotJson,
       Value<String?> apiPayloadJson,
       Value<DateTime> startedAt,
@@ -13360,6 +13486,11 @@ class $$WorkoutDraftsTableFilterComposer
 
   ColumnFilters<String> get serverWorkoutId => $composableBuilder(
     column: $table.serverWorkoutId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientMutationId => $composableBuilder(
+    column: $table.clientMutationId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13468,6 +13599,11 @@ class $$WorkoutDraftsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get clientMutationId => $composableBuilder(
+    column: $table.clientMutationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get snapshotJson => $composableBuilder(
     column: $table.snapshotJson,
     builder: (column) => ColumnOrderings(column),
@@ -13563,6 +13699,11 @@ class $$WorkoutDraftsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get clientMutationId => $composableBuilder(
+    column: $table.clientMutationId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get snapshotJson => $composableBuilder(
     column: $table.snapshotJson,
     builder: (column) => column,
@@ -13654,6 +13795,7 @@ class $$WorkoutDraftsTableTableManager
                 Value<String?> routineId = const Value.absent(),
                 Value<String?> sessionId = const Value.absent(),
                 Value<String?> serverWorkoutId = const Value.absent(),
+                Value<String?> clientMutationId = const Value.absent(),
                 Value<String> snapshotJson = const Value.absent(),
                 Value<String?> apiPayloadJson = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
@@ -13675,6 +13817,7 @@ class $$WorkoutDraftsTableTableManager
                 routineId: routineId,
                 sessionId: sessionId,
                 serverWorkoutId: serverWorkoutId,
+                clientMutationId: clientMutationId,
                 snapshotJson: snapshotJson,
                 apiPayloadJson: apiPayloadJson,
                 startedAt: startedAt,
@@ -13698,6 +13841,7 @@ class $$WorkoutDraftsTableTableManager
                 Value<String?> routineId = const Value.absent(),
                 Value<String?> sessionId = const Value.absent(),
                 Value<String?> serverWorkoutId = const Value.absent(),
+                Value<String?> clientMutationId = const Value.absent(),
                 required String snapshotJson,
                 Value<String?> apiPayloadJson = const Value.absent(),
                 required DateTime startedAt,
@@ -13719,6 +13863,7 @@ class $$WorkoutDraftsTableTableManager
                 routineId: routineId,
                 sessionId: sessionId,
                 serverWorkoutId: serverWorkoutId,
+                clientMutationId: clientMutationId,
                 snapshotJson: snapshotJson,
                 apiPayloadJson: apiPayloadJson,
                 startedAt: startedAt,

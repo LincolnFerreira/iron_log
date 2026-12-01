@@ -70,13 +70,13 @@ Unit/widget: `test/` + `getTestProviderOverrides()`. E2E: Patrol em
 
 ## Plano ativo
 
-**Plan**: `specs/011-gym-machine-stations/plan.md`  
-**Tasks**: `specs/011-gym-machine-stations/tasks.md`  
-**Spec**: `specs/011-gym-machine-stations/spec.md`  
-**Contracts**: `specs/011-gym-machine-stations/contracts/`  
-**Quickstart**: `specs/011-gym-machine-stations/quickstart.md`
+**Plan**: `specs/013-collapsible-workout-footer/plan.md`  
+**Spec**: `specs/013-collapsible-workout-footer/spec.md`  
+**Contracts**: `specs/013-collapsible-workout-footer/contracts/ui-contract.md`  
+**Quickstart**: `specs/013-collapsible-workout-footer/quickstart.md`
 
-011 academia e estação na execução: histórico e sugestão por máquina, sem duplicar o exercício na rotina.
+013 rodapé colapsável: níveis padrão/peek por gesto na área superior; CTAs e
+fluxos funcionais congelados; sheet modal como fase 2 opcional.
 Padrão Riverpod: `specs/006-flutter-architecture-standard/contracts/riverpod-conventions.md`.
-008 concluída (camadas/StateNotifier); não reabrir. 010 (estado) concluída como plano anterior.
+012 concluída (menu de máquina no card); não reabrir. 011, 008 e 010 concluídas.
 <!-- SPECKIT END -->

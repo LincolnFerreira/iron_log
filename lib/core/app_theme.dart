@@ -7,9 +7,16 @@ class AppTheme {
       primaryTextTheme: TextTheme(),
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryLight,
+        onPrimary: AppColors.white,
         secondary: AppColors.blue80,
+        onSecondary: AppColors.white,
         surface: AppColors.surfaceLight,
+        onSurface: AppColors.textPrimaryLight,
+        onSurfaceVariant: AppColors.textSecondaryLight,
+        surfaceContainerHighest: AppColors.gray20,
+        outline: AppColors.gray30,
         error: AppColors.error,
+        onError: AppColors.white,
       ),
 
       textTheme: _textTheme(AppColors.textPrimaryLight),
@@ -23,6 +30,34 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.transparent,
         elevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surfaceLight,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.gray30),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.gray30),
+        ),
+        labelStyle: const TextStyle(color: AppColors.textSecondaryLight),
+        hintStyle: TextStyle(
+          color: AppColors.textSecondaryLight.withValues(alpha: 0.8),
+        ),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        color: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
       ),
       extensions: <ThemeExtension<dynamic>>[_lightThemeExtensions],
     );
@@ -62,11 +97,11 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.dark30,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.dark40),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.dark40),
         ),
         labelStyle: const TextStyle(color: AppColors.gray50),
