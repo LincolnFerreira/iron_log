@@ -28,11 +28,12 @@ class GoogleAuthService {
       // Web: use Firebase Auth popup flow to avoid google_sign_in web quirks
       if (kIsWeb) {
         final provider = GoogleAuthProvider();
+        provider.setCustomParameters({'prompt': 'select_account'});
         return await FirebaseAuth.instance.signInWithPopup(provider);
       }
 
       if (clearSession) {
-        await _googleSignIn.signOut();
+        await _clearGoogleAccount();
       }
 
       // On Android, the plugin requires either initialization with a
@@ -75,9 +76,17 @@ class GoogleAuthService {
     }
   }
 
+  Future<void> _clearGoogleAccount() async {
+    try {
+      await _googleSignIn.disconnect();
+    } catch (_) {
+      await _googleSignIn.signOut();
+    }
+  }
+
   Future<void> signOut() async {
     if (!kIsWeb) {
-      await _googleSignIn.signOut();
+      await _clearGoogleAccount();
     }
 
     try {
