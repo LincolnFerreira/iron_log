@@ -18,6 +18,7 @@ import 'package:iron_log/features/routines/presentation/pages/session_editor_pag
 import 'package:iron_log/features/settings/presentation/pages/settings_page.dart';
 import 'package:iron_log/features/workout_creation/presentation/pages/quick_workout_creation_page.dart';
 import 'package:iron_log/features/workout_day/presentation/pages/cardio_creation_page.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/pages/exercise_evolution_page.dart';
 import 'package:iron_log/features/workout_history/presentation/pages/workout_history_page.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -209,6 +210,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/history',
         pageBuilder: (context, state) =>
             AppPage(key: state.pageKey, child: const WorkoutHistoryPage()),
+        routes: [
+          GoRoute(
+            path: 'evolution',
+            pageBuilder: (context, state) => AppPage(
+              key: state.pageKey,
+              child: const ExerciseEvolutionPage(),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/settings',
