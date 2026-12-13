@@ -270,6 +270,11 @@ class _WorkoutHistoryPageState extends ConsumerState<WorkoutHistoryPage>
       title: const Text('Histórico'),
       centerTitle: false,
       actions: [
+        IconButton(
+          tooltip: 'Evolução',
+          onPressed: () => context.push('/history/evolution'),
+          icon: const Icon(Icons.show_chart),
+        ),
         if (count != null)
           Padding(
             padding: const EdgeInsets.only(right: 16),

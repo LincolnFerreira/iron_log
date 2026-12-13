@@ -100,6 +100,8 @@ class SerieLogDto {
   final String id;
   final double weight;
   final int reps;
+  final String? label;
+  final String weightUnit;
   final ExerciseInfoDto exercise;
   final SessionExerciseInfoDto? sessionExercise;
 
@@ -107,6 +109,8 @@ class SerieLogDto {
     required this.id,
     required this.weight,
     required this.reps,
+    required this.label,
+    required this.weightUnit,
     required this.exercise,
     required this.sessionExercise,
   });
@@ -116,14 +120,27 @@ class SerieLogDto {
       id: json['id']?.toString() ?? '',
       weight: (json['weight'] as num?)?.toDouble() ?? 0,
       reps: (json['reps'] as num?)?.toInt() ?? 0,
-      exercise: json['exercise'] != null
-          ? ExerciseInfoDto.fromJson(json['exercise'] as Map<String, dynamic>)
-          : ExerciseInfoDto(id: '', name: 'Exercício'),
+      label: json['label']?.toString(),
+      weightUnit: json['weightUnit']?.toString() ?? '',
+      exercise: ExerciseInfoDto.fromJson(_exerciseJson(json)),
       sessionExercise: json['sessionExercise'] != null
           ? SessionExerciseInfoDto.fromJson(
               json['sessionExercise'] as Map<String, dynamic>,
             )
           : null,
     );
+  }
+
+  static Map<String, dynamic> _exerciseJson(Map<String, dynamic> json) {
+    final direct = json['exercise'] ?? json['Exercise'];
+    if (direct is Map<String, dynamic>) return direct;
+    if (direct is Map) return Map<String, dynamic>.from(direct);
+    final sessionExercise = json['sessionExercise'];
+    if (sessionExercise is Map) {
+      final nested = sessionExercise['exercise'] ?? sessionExercise['Exercise'];
+      if (nested is Map<String, dynamic>) return nested;
+      if (nested is Map) return Map<String, dynamic>.from(nested);
+    }
+    return const {};
   }
 }
