@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iron_log/features/home/domain/home_month.dart';
 
 void main() {
+  test('meta padrão não é exibida', () {
+    expect(showMonthlyGoal(null), isFalse);
+    expect(showMonthlyGoal(12), isTrue);
+  });
+
   test('sem resumo não vira número', () {
     expect(visibleHomeMonth(null, DateTime(2026, 12, 14)), isNull);
   });

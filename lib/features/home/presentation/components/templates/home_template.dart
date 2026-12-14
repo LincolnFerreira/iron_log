@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iron_log/features/home/presentation/components/molecules/active_sequence_card.dart';
 import 'package:iron_log/features/home/presentation/components/molecules/api_debug_host_panel.dart';
 import 'package:iron_log/features/home/presentation/components/molecules/greeting_header.dart';
+import 'package:iron_log/features/home/presentation/components/molecules/mini_calendar_strip.dart';
 import 'package:iron_log/features/home/presentation/components/molecules/todays_workout_card.dart';
+import 'package:iron_log/features/home/presentation/components/organisms/workout_quick_actions_grid.dart';
 import 'package:iron_log/features/home/presentation/components/organisms/your_month_section.dart';
 import 'package:iron_log/features/home/presentation/providers/home_header_providers.dart';
 import 'package:iron_log/features/home/presentation/providers/home_provider.dart';
+import 'package:iron_log/features/home/presentation/providers/workout_calendar_provider.dart';
 import 'package:iron_log/features/routines/domain/entities/routine.dart';
 import 'package:iron_log/features/workout_day/presentation/providers/workout_draft_providers.dart';
 
@@ -14,6 +19,7 @@ import 'package:iron_log/features/workout_day/presentation/providers/workout_dra
 class HomeTemplate extends StatelessWidget {
   final VoidCallback onStartWorkout;
   final VoidCallback onChangeWorkout;
+  final VoidCallback onQuickCreate;
   final VoidCallback? onRetryWorkout;
   final VoidCallback? onAvatarTap;
   final Future<void> Function()? onRefresh;
@@ -24,6 +30,7 @@ class HomeTemplate extends StatelessWidget {
     super.key,
     required this.onStartWorkout,
     required this.onChangeWorkout,
+    required this.onQuickCreate,
     this.onRetryWorkout,
     this.onAvatarTap,
     this.onRefresh,
@@ -72,6 +79,13 @@ class HomeTemplate extends StatelessWidget {
                 return _HomeInlineError(message: error);
               },
             ),
+            Consumer(
+              builder: (context, ref, _) {
+                final streak = ref.watch(workoutStreakProvider);
+                return ActiveSequenceCard(streak: streak);
+              },
+            ),
+            const MiniCalendarStrip(),
             Column(
               spacing: 8,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,15 +112,20 @@ class HomeTemplate extends StatelessWidget {
                 ),
               ],
             ),
+            WorkoutQuickActionsGrid(
+              onMyRoutinesTap: onChangeWorkout,
+              onNewRoutinesTap: () => context.push('/routines'),
+              onQuickCreateTap: onQuickCreate,
+            ),
             Consumer(
               builder: (context, ref, _) {
                 final metrics = ref.watch(
                   homeProvider.select((s) => s.metrics),
                 );
-                if (metrics == null) return const SizedBox.shrink();
                 return YourMonthSection(
-                  workoutsCompleted: metrics.workoutsCompleted,
-                  totalSeries: metrics.totalSeries,
+                  workoutsCompleted: metrics?.workoutsCompleted ?? 0,
+                  totalSeries: metrics?.totalSeries ?? 0,
+                  totalRoutines: metrics?.totalRoutines ?? 0,
                 );
               },
             ),
@@ -115,7 +134,6 @@ class HomeTemplate extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _OfflineInfoBanner extends StatelessWidget {

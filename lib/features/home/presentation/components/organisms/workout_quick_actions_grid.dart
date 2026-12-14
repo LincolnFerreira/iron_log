@@ -44,13 +44,19 @@ class WorkoutQuickActionsGrid extends StatelessWidget {
             // Novas Rotinas
             Expanded(
               child: _QuickActionCard(
-                icon: Icons.flash_on,
-                label: 'Novas Rotinas',
-                subtitle: 'Descubra novos treinos',
+                icon: Icons.list_alt,
+                label: 'Ver rotinas',
+                subtitle: 'Sua lista de rotinas',
                 onTap: onNewRoutinesTap,
               ),
             ),
           ],
+        ),
+        _QuickActionCard(
+          icon: Icons.flash_on,
+          label: 'Criar rápido',
+          subtitle: 'Montar um treino agora',
+          onTap: onQuickCreateTap,
         ),
       ],
     );

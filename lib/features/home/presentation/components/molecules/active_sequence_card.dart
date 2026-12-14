@@ -44,7 +44,7 @@ class ActiveSequenceCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Não quebre agora',
+                    'dias seguidos',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.primaryLight.withValues(alpha: 0.8),
                     ),
@@ -61,7 +61,7 @@ class ActiveSequenceCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '$streak dias',
+              '$streak',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

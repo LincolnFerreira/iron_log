@@ -156,16 +156,16 @@ class HomeController extends _$HomeController {
       await HomeLocalMemory(userId).recordMonth(saved);
       return HomeMetrics(
         workoutsCompleted: saved.workouts,
-        monthlyGoal: 0,
+        monthlyGoal: remote.monthlyGoal,
         totalSeries: saved.series,
-        totalRoutines: 0,
+        totalRoutines: remote.totalRoutines,
       );
     }
     final visible = visibleHomeMonth(memory.month, now);
     if (visible == null) return null;
     return HomeMetrics(
       workoutsCompleted: visible.workouts,
-      monthlyGoal: 0,
+      monthlyGoal: 12,
       totalSeries: visible.series,
       totalRoutines: 0,
     );
