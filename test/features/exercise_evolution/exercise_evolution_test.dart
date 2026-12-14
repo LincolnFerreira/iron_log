@@ -193,6 +193,78 @@ void main() {
     expect(sessions.first.exerciseCount, 1);
   });
 
+  test('mesma carga e mais reps sugere subir', () {
+    final hint = loadIdea([
+      EvolutionPoint(
+        date: DateTime(2026, 11, 1),
+        weight: 90,
+        reps: 5,
+        weightUnit: 'kg',
+      ),
+      EvolutionPoint(
+        date: DateTime(2026, 11, 8),
+        weight: 90,
+        reps: 7,
+        weightUnit: 'kg',
+      ),
+      EvolutionPoint(
+        date: DateTime(2026, 11, 15),
+        weight: 90,
+        reps: 9,
+        weightUnit: 'kg',
+      ),
+    ]);
+
+    expect(hint?.idea, LoadIdea.raise);
+    expect(hint?.detail, contains('95'));
+  });
+
+  test('série marcada hoje entra no palpite', () {
+    final hint = loadIdea(
+      pointsIncludingToday(
+        [
+          EvolutionPoint(
+            date: DateTime(2026, 11, 1),
+            weight: 90,
+            reps: 5,
+            weightUnit: 'kg',
+          ),
+        ],
+        now: DateTime(2026, 11, 8, 19),
+        unit: 'kg',
+        today: [
+          EvolutionPoint(
+            date: DateTime(2026, 11, 8, 19),
+            weight: 90,
+            reps: 9,
+            weightUnit: 'kg',
+          ),
+        ],
+      ),
+    );
+
+    expect(hint?.idea, LoadIdea.raise);
+  });
+
+  test('queda de carga sugere segurar', () {
+    final hint = loadIdea([
+      EvolutionPoint(
+        date: DateTime(2026, 11, 1),
+        weight: 90,
+        reps: 8,
+        weightUnit: 'kg',
+      ),
+      EvolutionPoint(
+        date: DateTime(2026, 11, 8),
+        weight: 80,
+        reps: 6,
+        weightUnit: 'kg',
+      ),
+    ]);
+
+    expect(hint?.idea, LoadIdea.ease);
+  });
+
   test('lista de exercícios é única e alfabética', () {
     final options = evolutionExercises([
       _set(id: 'b', name: 'Voador', at: DateTime(2026, 1, 1), weight: 10, reps: 8),

@@ -382,8 +382,8 @@ class _EvolutionChart extends StatelessWidget {
                             height: 220,
                             child: LineChart(
                               LineChartData(
-                                minX: 0,
-                                maxX: (points.length - 1).toDouble(),
+                                minX: -0.65,
+                                maxX: (points.length - 1) + 0.65,
                                 minY: chartMin,
                                 maxY: chartMax,
                                 gridData: const FlGridData(show: true),

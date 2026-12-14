@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/core/app_colors.dart';
 import 'package:iron_log/core/extensions/string_extensions.dart';
+import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_idea_mark.dart';
 import 'package:iron_log/features/training_place/domain/entities/exercise_query_key.dart';
 import 'package:iron_log/features/training_place/domain/station_equipment_gate.dart';
 import 'package:iron_log/features/training_place/domain/station_gym_scope.dart';
@@ -124,6 +126,25 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
 
   List<SeriesEntry> get _currentEntries =>
       TechniqueBlockMapper.flattenBlocks(_blocks);
+
+  List<EvolutionPoint> _liveWorkPoints() {
+    final points = <EvolutionPoint>[];
+    for (final entry in _currentEntries) {
+      if (!entry.done || entry.type == 0 || entry.type == 1) continue;
+      final weight = double.tryParse(entry.weight.replaceAll(',', '.'));
+      final reps = int.tryParse(entry.reps);
+      if (weight == null || reps == null) continue;
+      points.add(
+        EvolutionPoint(
+          date: DateTime.now(),
+          weight: weight,
+          reps: reps,
+          weightUnit: _weightUnit.label,
+        ),
+      );
+    }
+    return points;
+  }
 
   void _setBlocks(List<TechniqueBlock> blocks) {
     _blocks = blocks;
@@ -276,6 +297,11 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                 ),
               ),
               const SizedBox(width: 8),
+              LoadIdeaMark(
+                exerciseId: widget.exercise.id,
+                sessionId: widget.sessionId,
+                liveWork: _liveWorkPoints(),
+              ),
               CustomBadge(
                 text: widget.exercise.tag.label,
                 backgroundColor: exerciseTagColor(widget.exercise.tag).withValues(
