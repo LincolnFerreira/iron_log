@@ -130,7 +130,7 @@ class _WorkoutHistoryPageState extends ConsumerState<WorkoutHistoryPage>
   Widget buildWithDiag(BuildContext context) {
     final historyAsync = ref.watch(workoutHistoryProvider);
     final filter = ref.watch(historyFilterProvider);
-    final activeDraft = ref.watch(activeWorkoutDraftProvider).valueOrNull;
+    final activeDraft = ref.watch(activeWorkoutDraftProvider).value;
 
     return Scaffold(
       body: historyAsync.when(

@@ -7,6 +7,7 @@ import 'package:iron_log/features/home/home_providers.dart';
 import 'package:iron_log/features/routines/routine_providers.dart';
 import 'package:iron_log/features/workout_day/presentation/pages/workout_day_screen.dart';
 import 'package:patrol/patrol.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'fixtures.dart';
 

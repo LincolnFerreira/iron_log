@@ -56,7 +56,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
     try {
       final info = await PackageInfo.fromPlatform();
       if (mounted) setState(() => _packageInfo = info);
-    } catch (e, _) {
+    } catch (e) {
       if (mounted) setState(() => _packageInfo = null);
     }
   }

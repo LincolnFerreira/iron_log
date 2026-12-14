@@ -183,7 +183,7 @@ class _ReorderableSessionListState
   }
 
   Future<void> _persistSessionsOrder() async {
-    final sessionNotifier = ref.read(sessionNotifierProvider.notifier);
+    final sessionNotifier = ref.read(sessionProvider.notifier);
 
     // Atualiza a ordem de cada sessão no backend
     for (int i = 0; i < sessions.length; i++) {
@@ -352,7 +352,7 @@ class _ReorderableSessionListState
         ? musclesText.split(',').map((m) => m.trim()).toList()
         : <String>[];
 
-    final sessionNotifier = ref.read(sessionNotifierProvider.notifier);
+    final sessionNotifier = ref.read(sessionProvider.notifier);
     final updatedSession = await sessionNotifier.updateSession(
       session.id,
       name: name,
@@ -375,7 +375,7 @@ class _ReorderableSessionListState
         ),
       );
     } else {
-      final sessionState = ref.read(sessionNotifierProvider);
+      final sessionState = ref.read(sessionProvider);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(sessionState.error ?? 'Erro ao atualizar sessão'),

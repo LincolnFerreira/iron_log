@@ -36,7 +36,7 @@ class _SessionDetailPageState extends ConsumerState<SessionEditorPage> {
 
   @override
   void dispose() {
-    ref.read(sessionExerciseSelectionNotifierProvider.notifier).clearAll();
+    ref.read(sessionExerciseSelectionProvider.notifier).clearAll();
     _sessionNameController.dispose();
     super.dispose();
   }

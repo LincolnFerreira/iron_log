@@ -57,7 +57,7 @@ class _SelectedExercisesSectionState
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           onReorder: (oldIndex, newIndex) => ref
-              .read(sessionExerciseSelectionNotifierProvider.notifier)
+              .read(sessionExerciseSelectionProvider.notifier)
               .reorderExercises(oldIndex, newIndex),
           children: [
             for (int index = 0; index < selectedExercises.length; index++)
@@ -82,12 +82,12 @@ class _SelectedExercisesSectionState
   void _removeExercise(SearchExercise exercise) {
     // Remover do provider local (UI)
     ref
-        .read(sessionExerciseSelectionNotifierProvider.notifier)
+        .read(sessionExerciseSelectionProvider.notifier)
         .removeExercise(exercise);
 
     // Se é uma sessão existente, remover também do backend
     if (widget.session.id != 'temp') {
-      final sessionNotifier = ref.read(sessionNotifierProvider.notifier);
+      final sessionNotifier = ref.read(sessionProvider.notifier);
       sessionNotifier.removeExerciseFromSession(widget.session.id, exercise.id);
     }
   }

@@ -94,7 +94,7 @@ class HomeTemplate extends StatelessWidget {
                   builder: (context, ref, _) {
                     final homeState = ref.watch(homeProvider);
                     final activeDraft =
-                        ref.watch(activeWorkoutDraftProvider).valueOrNull;
+                        ref.watch(activeWorkoutDraftProvider).value;
                     return TodaysWorkoutCard(
                       todaysRoutine: homeState.todaysRoutine,
                       todaysSession: homeState.todaysSession,
