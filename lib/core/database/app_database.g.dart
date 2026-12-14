@@ -10256,7 +10256,16 @@ class $$RoutinesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RoutinesTable, Routine>(table),
+                  BaseReferences<_$AppDatabase, $RoutinesTable, Routine>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10547,7 +10556,16 @@ class $$SessionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SessionsTable, Session>(table),
+                  BaseReferences<_$AppDatabase, $SessionsTable, Session>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10889,7 +10907,16 @@ class $$SessionExercisesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SessionExercisesTable, SessionExercise>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SessionExercisesTable,
+                    SessionExercise
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11444,7 +11471,16 @@ class $$ExercisesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ExercisesTable, Exercise>(table),
+                  BaseReferences<_$AppDatabase, $ExercisesTable, Exercise>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11900,7 +11936,16 @@ class $$WorkoutSessionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutSessionsTable, WorkoutSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutSessionsTable,
+                    WorkoutSession
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12491,7 +12536,16 @@ class $$SerieLogsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SerieLogsTable, SerieLog>(table),
+                  BaseReferences<_$AppDatabase, $SerieLogsTable, SerieLog>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12835,7 +12889,16 @@ class $$TechniqueBlocksTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TechniqueBlocksTable, TechniqueBlock>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TechniqueBlocksTable,
+                    TechniqueBlock
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13188,7 +13251,16 @@ class $$RestDaysTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RestDaysTable, RestDay>(table),
+                  BaseReferences<_$AppDatabase, $RestDaysTable, RestDay>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13372,7 +13444,16 @@ class $$WorkoutOutboxTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutOutboxTable, WorkoutOutboxData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutOutboxTable,
+                    WorkoutOutboxData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13879,7 +13960,16 @@ class $$WorkoutDraftsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutDraftsTable, WorkoutDraftRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutDraftsTable,
+                    WorkoutDraftRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -14133,7 +14223,12 @@ class $$GymsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$GymsTable, Gym>(table),
+                  BaseReferences<_$AppDatabase, $GymsTable, Gym>(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -14515,7 +14610,16 @@ class $$ExerciseStationsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ExerciseStationsTable, ExerciseStation>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExerciseStationsTable,
+                    ExerciseStation
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
