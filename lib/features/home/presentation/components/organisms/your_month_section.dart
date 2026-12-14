@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:iron_log/features/home/presentation/components/atoms/metric_card.dart';
 
-/// Linha do mês: só treinos e séries já conhecidos. Sem meta.
+/// Mês: treinos, séries e rotinas. Sem meta enquanto a pessoa não definir um alvo.
 class YourMonthSection extends StatelessWidget {
   final int workoutsCompleted;
   final int totalSeries;
+  final int totalRoutines;
 
   const YourMonthSection({
     super.key,
     required this.workoutsCompleted,
     required this.totalSeries,
+    required this.totalRoutines,
   });
 
   @override
@@ -38,6 +40,12 @@ class YourMonthSection extends StatelessWidget {
               child: MetricCard(
                 value: totalSeries.toString(),
                 label: 'Séries',
+              ),
+            ),
+            Expanded(
+              child: MetricCard(
+                value: totalRoutines.toString(),
+                label: 'Rotinas',
               ),
             ),
           ],

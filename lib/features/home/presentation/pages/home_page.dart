@@ -92,6 +92,7 @@ class _HomePageState extends ConsumerState<HomePage>
           }
         },
         onChangeWorkout: () => _changeWorkout(context),
+        onQuickCreate: () => _quickCreateWorkout(context),
         onRetryWorkout: () => _retryWorkout(ref),
         onRefresh: () => ref.read(homeProvider.notifier).refresh(),
         onAvatarTap: () => _showUserMenu(context, ref),
@@ -128,13 +129,13 @@ class _HomePageState extends ConsumerState<HomePage>
       case 0:
         break;
       case 1:
-        context.go('/routines');
+        context.push('/routines');
         break;
       case 2:
-        context.go('/history');
+        context.push('/history');
         break;
       case 3:
-        context.go('/settings');
+        context.push('/settings');
         break;
     }
   }
@@ -202,7 +203,11 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   void _changeWorkout(BuildContext context) {
-    context.go('/routines');
+    context.push('/routines');
+  }
+
+  void _quickCreateWorkout(BuildContext context) {
+    context.push('/workout/quick-create');
   }
 
   void _retryWorkout(WidgetRef ref) {

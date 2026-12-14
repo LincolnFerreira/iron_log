@@ -21,7 +21,7 @@ class MiniCalendarStrip extends ConsumerStatefulWidget {
 class _MiniCalendarStripState extends ConsumerState<MiniCalendarStrip> {
   static const int _days = 15;
   // item width increased for better touch target and readability
-  static const double _itemWidth = 56.0;
+  static const double _itemWidth = 72.0;
 
   final ScrollController _scrollController = ScrollController();
 
@@ -48,6 +48,25 @@ class _MiniCalendarStripState extends ConsumerState<MiniCalendarStrip> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  String _todayTitle(DateTime today) {
+    const weekdays = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB', 'DOM'];
+    const months = [
+      'JANEIRO',
+      'FEVEREIRO',
+      'MARÇO',
+      'ABRIL',
+      'MAIO',
+      'JUNHO',
+      'JULHO',
+      'AGOSTO',
+      'SETEMBRO',
+      'OUTUBRO',
+      'NOVEMBRO',
+      'DEZEMBRO',
+    ];
+    return '${weekdays[today.weekday - 1]} • ${today.day} DE ${months[today.month - 1]}';
   }
 
   String _isoDate(DateTime d) =>
@@ -100,8 +119,16 @@ class _MiniCalendarStripState extends ConsumerState<MiniCalendarStrip> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+            Text(
+          _todayTitle(today),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
         SizedBox(
-          height: 84,
+          height: 118,
           child: ListView.builder(
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
@@ -118,6 +145,7 @@ class _MiniCalendarStripState extends ConsumerState<MiniCalendarStrip> {
                   date.month == today.month &&
                   date.day == today.day;
               final dayType = typeMap[isoDate];
+              final names = ref.watch(workoutDayLabelsProvider)[isoDate] ?? [];
               final hasWorkout =
                   dayType != null || workoutDates.contains(isoDate);
               final isRest = dayType == 'rest' || restDates.contains(isoDate);
@@ -197,6 +225,22 @@ class _MiniCalendarStripState extends ConsumerState<MiniCalendarStrip> {
                         ),
                       ),
                     ),
+                    if (names.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        names.join('\n'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 9,
+                          height: 1.1,
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               );

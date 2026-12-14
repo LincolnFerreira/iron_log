@@ -13,6 +13,9 @@ class HomeMonthSummary {
 }
 
 /// Resumo só entra na home se for do mês corrente. Sem resumo, não há número.
+/// Meta só existe quando a pessoa definiu um alvo maior que zero.
+bool showMonthlyGoal(int? goal) => goal != null && goal > 0;
+
 HomeMonthSummary? visibleHomeMonth(HomeMonthSummary? saved, DateTime today) {
   if (saved == null) return null;
   final local = today.toLocal();
