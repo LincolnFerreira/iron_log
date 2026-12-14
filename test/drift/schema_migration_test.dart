@@ -4,9 +4,8 @@ import 'package:iron_log/core/database/app_database.dart';
 
 import 'schema.dart';
 
-/// Guards the production local DB: the current schema (v9) must match the
-/// committed snapshot exactly. Any table change needs a new schema dump,
-/// a new migration step, and an updated snapshot here.
+/// Guards the production local DB. Each committed snapshot must match
+/// AppDatabase, and every upgrade path must reach the current schema.
 void main() {
   late SchemaVerifier verifier;
 
@@ -14,11 +13,19 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  test('schema v9 snapshot matches AppDatabase', () async {
+  test('schema v10 snapshot matches AppDatabase', () async {
+    final connection = await verifier.startAt(10);
+    final db = AppDatabase(connection);
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 10);
+  });
+
+  test('migration v9 -> v10 creates exercise_load_rules and keeps schema', () async {
     final connection = await verifier.startAt(9);
     final db = AppDatabase(connection);
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 9);
+    await verifier.migrateAndValidate(db, 10);
   });
 }

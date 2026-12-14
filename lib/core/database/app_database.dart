@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:iron_log/core/database/exercise_load_rules_table.dart';
 import 'package:iron_log/core/database/exercise_stations_table.dart';
 import 'package:iron_log/core/database/exercises_table.dart';
 import 'package:iron_log/core/database/gyms_table.dart';
@@ -30,13 +31,14 @@ part 'app_database.g.dart';
     WorkoutDrafts,
     Gyms,
     ExerciseStations,
+    ExerciseLoadRules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +71,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(exerciseStations);
             await m.addColumn(workoutSessions, workoutSessions.gymId);
             await m.addColumn(serieLogs, serieLogs.stationId);
+          }
+          if (from < 10) {
+            // Additive only: production DB keeps all existing rows.
+            await m.createTable(exerciseLoadRules);
           }
           if (from < 7) {
             await m.createTable(workoutDrafts);
