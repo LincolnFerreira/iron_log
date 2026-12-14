@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:iron_log/core/network/connectivity_utils.dart';
 import 'package:iron_log/core/providers/sync_providers.dart';
+import 'package:iron_log/features/auth/auth.dart';
+import 'package:iron_log/features/home/data/home_local_memory.dart';
 import 'package:iron_log/features/home/domain/entities/home_metrics.dart';
+import 'package:iron_log/features/home/domain/home_month.dart';
+import 'package:iron_log/features/home/domain/home_session.dart';
 import 'package:iron_log/features/home/home_providers.dart';
 import 'package:iron_log/features/home/presentation/providers/home_state.dart';
 import 'package:iron_log/features/routines/domain/entities/routine.dart';
 import 'package:iron_log/features/routines/domain/usecases/routine_usecases.dart';
 import 'package:iron_log/features/routines/presentation/providers/routine_provider.dart';
+import 'package:iron_log/features/workout_day/presentation/providers/workout_draft_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_controller.g.dart';
@@ -37,9 +44,10 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> _loadTodaysWorkout() async {
+    final keepCard = state.todaysRoutine != null;
     try {
       state = state.copyWith(
-        isLoading: true,
+        isLoading: !keepCard,
         clearError: true,
         clearConnectivityBanner: true,
       );
@@ -61,10 +69,15 @@ class HomeController extends _$HomeController {
       }
 
       if (routines.isEmpty) {
+        final memory = await _memory();
+        final visible = await _visibleMonth(memory, metrics);
         state = state.copyWith(
           isLoading: false,
+          clearTodaysRoutine: true,
+          clearTodaysSession: true,
           userRoutines: [],
-          metrics: metrics,
+          metrics: visible,
+          clearMetrics: visible == null,
           connectivityBanner: online
               ? null
               : 'Sem conexão. Não há treinos salvos neste aparelho. Conecte-se online pelo menos uma vez.',
@@ -80,14 +93,33 @@ class HomeController extends _$HomeController {
         }
       }
       final todaysRoutine = active ?? routines.first;
-      final todaysSession = _getTodaysSession(todaysRoutine);
+      final memory = await _memory();
+      final draft = ref.read(activeWorkoutDraftProvider).valueOrNull;
+      final manualHere = memory.manualRoutineId == todaysRoutine.id;
+      final sessionId = resolveHomeSessionId(
+        sessions: [
+          for (final session in todaysRoutine.sessions)
+            HomeSessionSlot(id: session.id, order: session.order),
+        ],
+        draftSessionId: draft?.sessionId,
+        lastCompletedId: memory.lastCompletedByRoutine[todaysRoutine.id],
+        manualSessionId: manualHere ? memory.manualSessionId : null,
+        manualDay: manualHere ? memory.manualDay : null,
+        today: DateTime.now(),
+      );
+      Session? todaysSession;
+      for (final session in todaysRoutine.sessions) {
+        if (session.id == sessionId) todaysSession = session;
+      }
 
+      final visible = await _visibleMonth(memory, metrics);
       state = state.copyWith(
         isLoading: false,
         todaysRoutine: todaysRoutine,
         todaysSession: todaysSession,
         userRoutines: routines,
-        metrics: metrics,
+        metrics: visible,
+        clearMetrics: visible == null,
         connectivityBanner: connectivityBanner,
       );
     } catch (e) {
@@ -102,18 +134,51 @@ class HomeController extends _$HomeController {
     }
   }
 
-  Session? _getTodaysSession(Routine routine) {
-    if (routine.sessions.isEmpty) return null;
+  Future<HomeLocalSnapshot> _memory() async {
+    final userId = ref.read(authStateProvider).user?.uid;
+    if (userId == null) return const HomeLocalSnapshot();
+    return HomeLocalMemory(userId).read();
+  }
 
-    final dayOfWeek = DateTime.now().weekday;
-    final sessionIndex = (dayOfWeek - 1) % routine.sessions.length;
-    final sortedSessions = List.of(routine.sessions)
-      ..sort((a, b) => a.order.compareTo(b.order));
-    return sortedSessions[sessionIndex];
+  Future<HomeMetrics?> _visibleMonth(
+    HomeLocalSnapshot memory,
+    HomeMetrics? remote,
+  ) async {
+    final userId = ref.read(authStateProvider).user?.uid;
+    final now = DateTime.now();
+    if (remote != null && userId != null) {
+      final saved = HomeMonthSummary(
+        year: now.year,
+        month: now.month,
+        workouts: remote.workoutsCompleted,
+        series: remote.totalSeries,
+      );
+      await HomeLocalMemory(userId).recordMonth(saved);
+      return HomeMetrics(
+        workoutsCompleted: saved.workouts,
+        monthlyGoal: 0,
+        totalSeries: saved.series,
+        totalRoutines: 0,
+      );
+    }
+    final visible = visibleHomeMonth(memory.month, now);
+    if (visible == null) return null;
+    return HomeMetrics(
+      workoutsCompleted: visible.workouts,
+      monthlyGoal: 0,
+      totalSeries: visible.series,
+      totalRoutines: 0,
+    );
   }
 
   void selectSession(Session session) {
     state = state.copyWith(todaysSession: session);
+    final routineId = state.todaysRoutine?.id;
+    final userId = ref.read(authStateProvider).user?.uid;
+    if (routineId == null || userId == null) return;
+    unawaited(
+      HomeLocalMemory(userId).recordManual(routineId, session.id, DateTime.now()),
+    );
   }
 
   Future<void> refresh() async {
