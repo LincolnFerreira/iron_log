@@ -104,6 +104,8 @@ class SerieLogDto {
   final String weightUnit;
   final ExerciseInfoDto exercise;
   final SessionExerciseInfoDto? sessionExercise;
+  final String stationId;
+  final String stationLabel;
 
   SerieLogDto({
     required this.id,
@@ -113,6 +115,8 @@ class SerieLogDto {
     required this.weightUnit,
     required this.exercise,
     required this.sessionExercise,
+    this.stationId = '',
+    this.stationLabel = '',
   });
 
   factory SerieLogDto.fromJson(Map<String, dynamic> json) {
@@ -128,7 +132,37 @@ class SerieLogDto {
               json['sessionExercise'] as Map<String, dynamic>,
             )
           : null,
+      stationId: _stationId(json),
+      stationLabel: _stationLabel(json),
     );
+  }
+
+  static String _stationId(Map<String, dynamic> json) {
+    final station = json['station'];
+    if (station is Map && station['id'] != null) {
+      return station['id'].toString();
+    }
+    return json['stationId']?.toString() ?? '';
+  }
+
+  static String _stationLabel(Map<String, dynamic> json) {
+    final station = json['station'];
+    if (station is Map) {
+      final nickname = station['nickname']?.toString().trim() ?? '';
+      if (nickname.isNotEmpty) return nickname;
+    }
+    final sessionExercise = json['sessionExercise'];
+    if (sessionExercise is Map) {
+      final exercise = sessionExercise['exercise'] ?? sessionExercise['Exercise'];
+      if (exercise is Map) {
+        final equipment = exercise['equipment'];
+        if (equipment is Map) {
+          final name = equipment['name']?.toString().trim() ?? '';
+          if (name.isNotEmpty) return name;
+        }
+      }
+    }
+    return '';
   }
 
   static Map<String, dynamic> _exerciseJson(Map<String, dynamic> json) {

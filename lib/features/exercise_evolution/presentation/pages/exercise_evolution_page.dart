@@ -1,77 +1,110 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:iron_log/core/app_colors.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_evolution_provider.dart';
 
-class ExerciseEvolutionPage extends ConsumerStatefulWidget {
+class ExerciseEvolutionPage extends ConsumerWidget {
   const ExerciseEvolutionPage({super.key});
 
   @override
-  ConsumerState<ExerciseEvolutionPage> createState() =>
-      _ExerciseEvolutionPageState();
-}
-
-class _ExerciseEvolutionPageState extends ConsumerState<ExerciseEvolutionPage> {
-  String? _exerciseId;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final setsAsync = ref.watch(exerciseEvolutionSetsProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Evolução')),
       body: setsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _SessionSkeleton(),
         error: (error, _) => _Message(
           text: 'Não foi possível carregar a evolução.',
           action: 'Tentar novamente',
           onPressed: () => ref.invalidate(exerciseEvolutionSetsProvider),
         ),
         data: (sets) {
-          final options = evolutionExercises(sets);
-          if (options.isEmpty) {
+          final sessions = evolutionSessionSummaries(sets);
+          if (sessions.isEmpty) {
             return const _Message(
-              text: 'Ainda não há série registrada para comparar.',
+              text: 'Ainda não há série de trabalho registrada para comparar.',
             );
           }
-          final selected = options.any((option) => option.id == _exerciseId)
-              ? _exerciseId!
-              : options.first.id;
-          final series = evolutionForExercise(sets, selected);
-          return ListView(
+          return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selected,
-                decoration: const InputDecoration(
-                  labelText: 'Exercício',
-                  border: OutlineInputBorder(),
+            itemCount: sessions.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final session = sessions[index];
+              final count = session.exerciseCount;
+              return _EvolutionTile(
+                title: session.name,
+                subtitle:
+                    '${_day(session.lastPerformed)} · $count exercício${count == 1 ? '' : 's'}',
+                onTap: () => context.push(
+                  '/history/evolution/${Uri.encodeComponent(session.id)}',
                 ),
-                items: [
-                  for (final option in options)
-                    DropdownMenuItem(value: option.id, child: Text(option.name)),
-                ],
-                onChanged: (value) => setState(() => _exerciseId = value),
-              ),
-              const SizedBox(height: 16),
-              if (series == null)
-                const _Message(
-                  text: 'Esse exercício só tem aquecimento ou preparação.',
-                )
-              else ...[
-                _SummaryRow(series: series),
-                const SizedBox(height: 16),
-                _EvolutionChart(series: series),
-                if (series.ignoredDays > 0) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    '${series.ignoredDays} dia${series.ignoredDays == 1 ? '' : 's'} '
-                    'em outra unidade ficaram de fora deste gráfico.',
-                    style: Theme.of(context).textTheme.bodySmall,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ExerciseEvolutionExercisesPage extends ConsumerWidget {
+  const ExerciseEvolutionExercisesPage({super.key, required this.sessionId});
+
+  final String sessionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final setsAsync = ref.watch(exerciseEvolutionSetsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Exercícios')),
+      body: setsAsync.when(
+        loading: () => const _SessionSkeleton(),
+        error: (error, _) => _Message(
+          text: 'Não foi possível carregar a evolução.',
+          action: 'Tentar novamente',
+          onPressed: () => ref.invalidate(exerciseEvolutionSetsProvider),
+        ),
+        data: (sets) {
+          final sessions = evolutionSessionSummaries(sets);
+          final session = sessions.where((item) => item.id == sessionId).firstOrNull;
+          final exercises = evolutionExerciseSummaries(sets, sessionId);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (session != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(
+                    session.name,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ],
-              ],
+                ),
+              Expanded(
+                child: exercises.isEmpty
+                    ? const _Message(
+                        text: 'Essa sessão ainda não tem série de trabalho.',
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                        itemCount: exercises.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final exercise = exercises[index];
+                          return _EvolutionTile(
+                            title: exercise.name,
+                            subtitle: _exerciseSubtitle(exercise),
+                            onTap: () => context.push(
+                              '/history/evolution/${Uri.encodeComponent(sessionId)}/${Uri.encodeComponent(exercise.id)}',
+                            ),
+                          );
+                        },
+                      ),
+              ),
             ],
           );
         },
@@ -80,8 +113,156 @@ class _ExerciseEvolutionPageState extends ConsumerState<ExerciseEvolutionPage> {
   }
 }
 
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.series});
+class ExerciseEvolutionChartPage extends ConsumerStatefulWidget {
+  const ExerciseEvolutionChartPage({
+    super.key,
+    required this.sessionId,
+    required this.exerciseId,
+  });
+
+  final String sessionId;
+  final String exerciseId;
+
+  @override
+  ConsumerState<ExerciseEvolutionChartPage> createState() =>
+      _ExerciseEvolutionChartPageState();
+}
+
+class _ExerciseEvolutionChartPageState
+    extends ConsumerState<ExerciseEvolutionChartPage> {
+  String? _trackKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final setsAsync = ref.watch(exerciseEvolutionSetsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Evolução')),
+      body: setsAsync.when(
+        loading: () => const _SessionSkeleton(),
+        error: (error, _) => _Message(
+          text: 'Não foi possível carregar a evolução.',
+          action: 'Tentar novamente',
+          onPressed: () => ref.invalidate(exerciseEvolutionSetsProvider),
+        ),
+        data: (sets) {
+          final tracks = evolutionTracks(
+            sets,
+            widget.sessionId,
+            widget.exerciseId,
+          );
+          if (tracks.isEmpty) {
+            return const _Message(
+              text: 'Esse exercício só tem aquecimento ou preparação.',
+            );
+          }
+          final track =
+              tracks.where((item) => item.key == _trackKey).firstOrNull ??
+              tracks.first;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              Text(
+                track.series.exerciseName,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              if (tracks.length == 1)
+                Text(
+                  trackTitle(track),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else
+                _TrackChooser(
+                  tracks: tracks,
+                  selectedKey: track.key,
+                  onSelected: (key) => setState(() => _trackKey = key),
+                ),
+              const SizedBox(height: 16),
+              _Summary(series: track.series),
+              const SizedBox(height: 16),
+              if (track.series.points.length >= 2)
+                _EvolutionChart(series: track.series),
+              const SizedBox(height: 16),
+              _PointList(series: track.series),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TrackChooser extends StatelessWidget {
+  const _TrackChooser({
+    required this.tracks,
+    required this.selectedKey,
+    required this.onSelected,
+  });
+
+  final List<EvolutionTrack> tracks;
+  final String selectedKey;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: 'Como foi feito',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Como foi feito', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in tracks)
+                ChoiceChip(
+                  label: Text(
+                    trackTitle(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  selected: item.key == selectedKey,
+                  onSelected: (_) => onSelected(item.key),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EvolutionTile extends StatelessWidget {
+  const _EvolutionTile({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        minTileHeight: 56,
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.series});
 
   final ExerciseEvolutionSeries series;
 
@@ -89,55 +270,52 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final last = series.last;
     final unit = series.weightUnit;
-    return Row(
-      children: [
-        Expanded(
-          child: _Card(
-            label: 'Melhor carga',
-            value: _load(series.bestWeight, unit),
-          ),
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            _Stat(label: 'Melhor carga', value: _load(series.bestWeight, unit)),
+            _Stat(
+              label: 'Desde o início',
+              value:
+                  '${_signedLoad(series.weightDelta, unit)} · ${_signedReps(series.repsDelta)}',
+            ),
+            _Stat(
+              label: 'Último treino',
+              value:
+                  '${_day(last.date)} · ${_load(last.weight, unit)} × ${last.reps}',
+            ),
+          ],
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _Card(
-            label: 'Desde o início',
-            value: '${_signedLoad(series.weightDelta, unit)}\n'
-                '${_signedReps(series.repsDelta)}',
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _Card(
-            label: 'Último treino',
-            value: '${_day(last.date)}\n${_load(last.weight, unit)} × ${last.reps}',
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({required this.label, required this.value});
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
 
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: theme.textTheme.labelSmall),
-            const SizedBox(height: 6),
-            Text(value, style: theme.textTheme.titleSmall),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -152,160 +330,132 @@ class _EvolutionChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final points = series.points;
     final weights = points.map((point) => point.weight).toList();
-    final reps = points.map((point) => point.reps.toDouble()).toList();
     final minW = weights.reduce((a, b) => a < b ? a : b);
     final maxW = weights.reduce((a, b) => a > b ? a : b);
-    final minR = reps.reduce((a, b) => a < b ? a : b);
-    final maxR = reps.reduce((a, b) => a > b ? a : b);
-    final weightSpan = (maxW - minW).abs() < 0.01 ? 1.0 : maxW - minW;
-    final repsSpan = (maxR - minR).abs() < 0.01 ? 1.0 : maxR - minR;
-    final chartMin = minW - weightSpan * 0.2;
-    final chartMax = maxW + weightSpan * 0.2;
-    final chartSpan = chartMax - chartMin;
-
-    double repsY(double value) {
-      return chartMin + ((value - minR) / repsSpan) * chartSpan * 0.85;
-    }
-
-    double weightFromRepsY(double y) {
-      return minR + ((y - chartMin) / (chartSpan * 0.85)) * repsSpan;
-    }
-
-    final weightColor = Theme.of(context).colorScheme.primary;
-    const repsColor = AppColors.success;
+    final span = (maxW - minW).abs() < 0.01 ? 1.0 : maxW - minW;
+    final chartMin = minW - span * 0.2;
+    final chartMax = maxW + span * 0.2;
+    final color = Theme.of(context).colorScheme.primary;
+    final labelStyle = Theme.of(context).textTheme.labelSmall;
 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 20, 12, 8),
+        padding: const EdgeInsets.fromLTRB(8, 16, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 8),
               child: Text(
-                'Carga e repetição',
+                'Carga (${series.weightUnit})',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
             SizedBox(
-              height: 240,
-              child: LineChart(
-                LineChartData(
-                  minX: 0,
-                  maxX: (points.length - 1).toDouble(),
-                  minY: chartMin,
-                  maxY: chartMax,
-                  gridData: const FlGridData(show: true),
-                  lineTouchData: LineTouchData(
-                    touchTooltipData: LineTouchTooltipData(
-                      getTooltipItems: (spots) {
-                        return [
-                          for (final spot in spots)
-                            LineTooltipItem(
-                              spot.barIndex == 0
-                                  ? '${_day(points[spot.x.toInt()].date)}\n'
-                                      '${_load(points[spot.x.toInt()].weight, series.weightUnit)}'
-                                  : '${points[spot.x.toInt()].reps} reps',
-                              TextStyle(
-                                color: spot.barIndex == 0
-                                    ? weightColor
-                                    : repsColor,
-                                fontWeight: FontWeight.w600,
+              height: 220,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 40,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(_compact(chartMax), style: labelStyle),
+                        Text(series.weightUnit, style: labelStyle),
+                        Text(_compact(chartMin), style: labelStyle),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = math.max(
+                          constraints.maxWidth,
+                          points.length * 72.0,
+                        );
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                            width: width,
+                            height: 220,
+                            child: LineChart(
+                              LineChartData(
+                                minX: 0,
+                                maxX: (points.length - 1).toDouble(),
+                                minY: chartMin,
+                                maxY: chartMax,
+                                gridData: const FlGridData(show: true),
+                                lineTouchData: LineTouchData(
+                                  touchTooltipData: LineTouchTooltipData(
+                                    getTooltipItems: (spots) {
+                                      return [
+                                        for (final spot in spots)
+                                          LineTooltipItem(
+                                            '${_day(points[spot.x.toInt()].date)}\n'
+                                            '${_load(points[spot.x.toInt()].weight, series.weightUnit)}'
+                                            ' × ${points[spot.x.toInt()].reps}',
+                                            TextStyle(
+                                              color: color,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                      ];
+                                    },
+                                  ),
+                                ),
+                                titlesData: FlTitlesData(
+                                  topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  leftTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      interval: 1,
+                                      getTitlesWidget: (value, meta) {
+                                        final index = value.round();
+                                        if (index < 0 ||
+                                            index >= points.length ||
+                                            (value - index).abs() > 0.01) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(top: 6),
+                                          child: Text(
+                                            _day(points[index].date),
+                                            style: labelStyle,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                borderData: FlBorderData(show: false),
+                                lineBarsData: [
+                                  LineChartBarData(
+                                    spots: [
+                                      for (var i = 0; i < points.length; i++)
+                                        FlSpot(i.toDouble(), points[i].weight),
+                                    ],
+                                    color: color,
+                                    barWidth: 3,
+                                    dotData: const FlDotData(show: true),
+                                  ),
+                                ],
                               ),
                             ),
-                        ];
+                          ),
+                        );
                       },
                     ),
                   ),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: AxisTitles(
-                      axisNameWidget: Text(series.weightUnit),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 36,
-                        getTitlesWidget: (value, meta) => Text(
-                          _compact(value),
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                    ),
-                    rightTitles: AxisTitles(
-                      axisNameWidget: const Text('reps'),
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 28,
-                        getTitlesWidget: (value, meta) {
-                          final real = weightFromRepsY(value);
-                          return Text(
-                            real.round().toString(),
-                            style: Theme.of(context).textTheme.labelSmall,
-                          );
-                        },
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        interval: points.length <= 1
-                            ? 1
-                            : (points.length - 1).toDouble(),
-                        getTitlesWidget: (value, meta) {
-                          final index = value.round();
-                          if (index < 0 || index >= points.length) {
-                            return const SizedBox.shrink();
-                          }
-                          if (points.length > 2 &&
-                              index != 0 &&
-                              index != points.length - 1) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Text(
-                              _day(points[index].date),
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: [
-                        for (var i = 0; i < points.length; i++)
-                          FlSpot(i.toDouble(), points[i].weight),
-                      ],
-                      color: weightColor,
-                      barWidth: 3,
-                      dotData: const FlDotData(show: true),
-                    ),
-                    LineChartBarData(
-                      spots: [
-                        for (var i = 0; i < points.length; i++)
-                          FlSpot(i.toDouble(), repsY(points[i].reps.toDouble())),
-                      ],
-                      color: repsColor,
-                      barWidth: 3,
-                      dotData: const FlDotData(show: true),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  _Legend(color: weightColor, label: 'Carga (${series.weightUnit})'),
-                  const SizedBox(width: 16),
-                  const _Legend(color: repsColor, label: 'Repetições'),
                 ],
               ),
             ),
@@ -316,21 +466,49 @@ class _EvolutionChart extends StatelessWidget {
   }
 }
 
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label});
+class _PointList extends StatelessWidget {
+  const _PointList({required this.series});
 
-  final Color color;
-  final String label;
+  final ExerciseEvolutionSeries series;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    final points = series.points.reversed.toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(width: 12, height: 3, color: color),
-        const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
+        Text('Pontos', style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        for (final point in points)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_day(point.date)),
+            trailing: Text(
+              '${_load(point.weight, series.weightUnit)} × ${point.reps}',
+            ),
+          ),
       ],
+    );
+  }
+}
+
+class _SessionSkeleton extends StatelessWidget {
+  const _SessionSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      itemCount: 4,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (_, _) => Container(
+        height: 72,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
     );
   }
 }
@@ -362,6 +540,18 @@ class _Message extends StatelessWidget {
   }
 }
 
+String _exerciseSubtitle(ExerciseSummary exercise) {
+  final trend = exercise.weightDelta == 0
+      ? 'igual'
+      : exercise.weightDelta > 0
+      ? 'subiu ${_signedLoad(exercise.weightDelta, exercise.weightUnit)}'
+      : 'caiu ${_signedLoad(exercise.weightDelta.abs(), exercise.weightUnit)}';
+  final ways = exercise.trackCount > 1
+      ? ' · ${exercise.trackCount} formas'
+      : '';
+  return '${_day(exercise.lastDate)} · ${_load(exercise.lastWeight, exercise.weightUnit)} × ${exercise.lastReps} · $trend$ways';
+}
+
 String _day(DateTime date) {
   final day = date.day.toString().padLeft(2, '0');
   final month = date.month.toString().padLeft(2, '0');
@@ -385,7 +575,4 @@ String _signedReps(int reps) {
   return '$sign$reps reps';
 }
 
-String _compact(double value) {
-  if (value == value.roundToDouble()) return value.toStringAsFixed(0);
-  return value.toStringAsFixed(0);
-}
+String _compact(double value) => value.round().toString();

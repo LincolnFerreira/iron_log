@@ -8,6 +8,10 @@ class EvolutionSet {
     required this.reps,
     required this.label,
     required this.weightUnit,
+    this.sessionId = '',
+    this.sessionName = '',
+    this.stationKey = '',
+    this.stationLabel = '',
   });
 
   final String exerciseId;
@@ -17,6 +21,14 @@ class EvolutionSet {
   final int reps;
   final String? label;
   final String weightUnit;
+
+  /// Sessão do plano (Push, Pernas). Vazio quando o treino não nasceu de uma sessão.
+  final String sessionId;
+  final String sessionName;
+
+  /// Equipamento usado naquele dia. Vazio quando o registro não trouxe estação.
+  final String stationKey;
+  final String stationLabel;
 }
 
 class EvolutionPoint {
@@ -38,6 +50,64 @@ class ExerciseOption {
 
   final String id;
   final String name;
+}
+
+class SessionOption {
+  const SessionOption({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
+class SessionSummary {
+  const SessionSummary({
+    required this.id,
+    required this.name,
+    required this.lastPerformed,
+    required this.exerciseCount,
+  });
+
+  final String id;
+  final String name;
+  final DateTime lastPerformed;
+  final int exerciseCount;
+}
+
+class ExerciseSummary {
+  const ExerciseSummary({
+    required this.id,
+    required this.name,
+    required this.lastDate,
+    required this.lastWeight,
+    required this.lastReps,
+    required this.weightUnit,
+    required this.weightDelta,
+    required this.trackCount,
+  });
+
+  final String id;
+  final String name;
+  final DateTime lastDate;
+  final double lastWeight;
+  final int lastReps;
+  final String weightUnit;
+  final double weightDelta;
+  final int trackCount;
+}
+
+/// Uma linha do gráfico: mesmo exercício, mesmo equipamento e mesma unidade.
+class EvolutionTrack {
+  const EvolutionTrack({
+    required this.key,
+    required this.stationLabel,
+    required this.weightUnit,
+    required this.series,
+  });
+
+  final String key;
+  final String stationLabel;
+  final String weightUnit;
+  final ExerciseEvolutionSeries series;
 }
 
 class ExerciseEvolutionSeries {
@@ -70,8 +140,6 @@ class ExerciseEvolutionSeries {
   EvolutionPoint get last => points.last;
 }
 
-const _unitRank = ['kg', 'lbs', 'placa'];
-
 bool isWorkSet(String? label) {
   final normalized = (label ?? '').trim().toLowerCase();
   return normalized != 'warm-up' && normalized != 'feeder';
@@ -88,10 +156,105 @@ DateTime civilDay(DateTime value) {
   return DateTime(local.year, local.month, local.day);
 }
 
-List<ExerciseOption> evolutionExercises(List<EvolutionSet> sets) {
+const looseSessionId = 'sem-sessao';
+
+List<SessionOption> evolutionSessions(List<EvolutionSet> sets) {
   final byId = <String, String>{};
   for (final set in sets) {
-    if (set.exerciseId.isEmpty) continue;
+    if (!isWorkSet(set.label)) continue;
+    final id = set.sessionId.isEmpty ? looseSessionId : set.sessionId;
+    final name = set.sessionId.isEmpty
+        ? 'Fora de uma sessão'
+        : (set.sessionName.isEmpty ? 'Sessão' : set.sessionName);
+    byId.putIfAbsent(id, () => name);
+  }
+  final options = byId.entries
+      .map((entry) => SessionOption(id: entry.key, name: entry.value))
+      .toList();
+  options.sort((a, b) {
+    if (a.id == looseSessionId) return 1;
+    if (b.id == looseSessionId) return -1;
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return options;
+}
+
+/// Sessões pelo treino mais recente. "Fora de uma sessão" fica no fim.
+List<SessionSummary> evolutionSessionSummaries(List<EvolutionSet> sets) {
+  final last = <String, DateTime>{};
+  final names = <String, String>{};
+  final exercises = <String, Set<String>>{};
+  for (final set in sets) {
+    if (!isWorkSet(set.label) || set.exerciseId.isEmpty) continue;
+    final id = _sessionIdOf(set);
+    final day = civilDay(set.performedAt);
+    final current = last[id];
+    if (current == null || day.isAfter(current)) last[id] = day;
+    names[id] = id == looseSessionId
+        ? 'Fora de uma sessão'
+        : (set.sessionName.isEmpty ? 'Sessão' : set.sessionName);
+    exercises.putIfAbsent(id, () => {}).add(set.exerciseId);
+  }
+  final summaries = [
+    for (final entry in last.entries)
+      SessionSummary(
+        id: entry.key,
+        name: names[entry.key] ?? 'Sessão',
+        lastPerformed: entry.value,
+        exerciseCount: exercises[entry.key]?.length ?? 0,
+      ),
+  ];
+  summaries.sort((a, b) {
+    if (a.id == looseSessionId) return 1;
+    if (b.id == looseSessionId) return -1;
+    return b.lastPerformed.compareTo(a.lastPerformed);
+  });
+  return summaries;
+}
+
+/// Exercícios da sessão, do mais recente ao mais antigo.
+/// A carga mostrada é a da linha cujo último ponto é o mais novo.
+List<ExerciseSummary> evolutionExerciseSummaries(
+  List<EvolutionSet> sets,
+  String sessionId,
+) {
+  final options = evolutionExercises(sets, sessionId: sessionId);
+  final summaries = <ExerciseSummary>[];
+  for (final option in options) {
+    final tracks = evolutionTracks(sets, sessionId, option.id);
+    if (tracks.isEmpty) continue;
+    EvolutionTrack latest = tracks.first;
+    for (final track in tracks) {
+      if (track.series.last.date.isAfter(latest.series.last.date)) {
+        latest = track;
+      }
+    }
+    final last = latest.series.last;
+    summaries.add(
+      ExerciseSummary(
+        id: option.id,
+        name: option.name,
+        lastDate: last.date,
+        lastWeight: last.weight,
+        lastReps: last.reps,
+        weightUnit: latest.weightUnit,
+        weightDelta: latest.series.weightDelta,
+        trackCount: tracks.length,
+      ),
+    );
+  }
+  summaries.sort((a, b) => b.lastDate.compareTo(a.lastDate));
+  return summaries;
+}
+
+List<ExerciseOption> evolutionExercises(
+  List<EvolutionSet> sets, {
+  String? sessionId,
+}) {
+  final byId = <String, String>{};
+  for (final set in sets) {
+    if (set.exerciseId.isEmpty || !isWorkSet(set.label)) continue;
+    if (sessionId != null && _sessionIdOf(set) != sessionId) continue;
     byId.putIfAbsent(set.exerciseId, () => set.exerciseName);
   }
   final options = byId.entries
@@ -103,57 +266,84 @@ List<ExerciseOption> evolutionExercises(List<EvolutionSet> sets) {
   return options;
 }
 
-/// Um ponto por dia civil, só com série de trabalho, numa única unidade.
-ExerciseEvolutionSeries? evolutionForExercise(
+String _sessionIdOf(EvolutionSet set) =>
+    set.sessionId.isEmpty ? looseSessionId : set.sessionId;
+
+/// Um ponto por dia, separado por equipamento e por unidade.
+/// kg e lb não entram na mesma linha. Duas máquinas da mesma sessão também não.
+List<EvolutionTrack> evolutionTracks(
   List<EvolutionSet> sets,
+  String sessionId,
   String exerciseId,
 ) {
-  final mine = sets.where((set) => set.exerciseId == exerciseId).toList();
-  if (mine.isEmpty) return null;
-  final name = mine.first.exerciseName;
-
-  final bestByDayAndUnit = <String, EvolutionPoint>{};
+  final mine = sets.where(
+    (set) =>
+        set.exerciseId == exerciseId &&
+        _sessionIdOf(set) == sessionId &&
+        isWorkSet(set.label),
+  );
+  final best = <String, EvolutionPoint>{};
+  final labels = <String, String>{};
+  String? name;
   for (final set in mine) {
-    if (!isWorkSet(set.label)) continue;
-    final day = civilDay(set.performedAt);
+    name ??= set.exerciseName;
     final unit = normalizeUnit(set.weightUnit);
-    final key = '${day.toIso8601String()}|$unit';
+    final station = set.stationKey;
+    final trackKey = '$station|$unit';
+    labels[trackKey] = set.stationLabel;
+    final day = civilDay(set.performedAt);
+    final pointKey = '$trackKey|${day.toIso8601String()}';
     final candidate = EvolutionPoint(
       date: day,
       weight: set.weight,
       reps: set.reps,
       weightUnit: unit,
     );
-    final current = bestByDayAndUnit[key];
+    final current = best[pointKey];
     if (current == null ||
         candidate.weight > current.weight ||
         (candidate.weight == current.weight && candidate.reps > current.reps)) {
-      bestByDayAndUnit[key] = candidate;
+      best[pointKey] = candidate;
     }
   }
-  if (bestByDayAndUnit.isEmpty) return null;
+  if (best.isEmpty || name == null) return const [];
 
-  final byUnit = <String, List<EvolutionPoint>>{};
-  for (final point in bestByDayAndUnit.values) {
-    byUnit.putIfAbsent(point.weightUnit, () => []).add(point);
+  final grouped = <String, List<EvolutionPoint>>{};
+  for (final entry in best.entries) {
+    final trackKey = entry.key.split('|').take(2).join('|');
+    grouped.putIfAbsent(trackKey, () => []).add(entry.value);
   }
-  final units = byUnit.keys.toList()
-    ..sort((a, b) {
-      final count = byUnit[b]!.length.compareTo(byUnit[a]!.length);
-      if (count != 0) return count;
-      return _unitRank.indexOf(a).compareTo(_unitRank.indexOf(b));
-    });
-  final chosen = units.first;
-  final points = [...byUnit[chosen]!]..sort((a, b) => a.date.compareTo(b.date));
-  final ignored = byUnit.entries
-      .where((entry) => entry.key != chosen)
-      .fold<int>(0, (sum, entry) => sum + entry.value.length);
 
-  return ExerciseEvolutionSeries(
-    exerciseId: exerciseId,
-    exerciseName: name,
-    weightUnit: chosen,
-    points: points,
-    ignoredDays: ignored,
-  );
+  final tracks = <EvolutionTrack>[];
+  for (final entry in grouped.entries) {
+    final unit = entry.key.split('|').last;
+    final points = [...entry.value]..sort((a, b) => a.date.compareTo(b.date));
+    final stationLabel = (labels[entry.key] ?? '').trim();
+    tracks.add(
+      EvolutionTrack(
+        key: entry.key,
+        stationLabel: stationLabel,
+        weightUnit: unit,
+        series: ExerciseEvolutionSeries(
+          exerciseId: exerciseId,
+          exerciseName: name,
+          weightUnit: unit,
+          points: points,
+          ignoredDays: 0,
+        ),
+      ),
+    );
+  }
+  tracks.sort((a, b) {
+    final count = b.series.points.length.compareTo(a.series.points.length);
+    if (count != 0) return count;
+    return a.key.compareTo(b.key);
+  });
+  return tracks;
+}
+
+String trackTitle(EvolutionTrack track) {
+  final place = track.stationLabel.trim();
+  if (place.isEmpty) return track.weightUnit;
+  return '$place · ${track.weightUnit}';
 }

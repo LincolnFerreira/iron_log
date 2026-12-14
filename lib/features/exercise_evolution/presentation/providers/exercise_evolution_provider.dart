@@ -20,6 +20,10 @@ final exerciseEvolutionSetsProvider = FutureProvider<List<EvolutionSet>>((
             reps: serie.reps,
             label: serie.label,
             weightUnit: serie.weightUnit,
+            sessionId: serie.sessionExercise?.session?.id ?? '',
+            sessionName: serie.sessionExercise?.session?.name ?? '',
+            stationKey: serie.stationId,
+            stationLabel: serie.stationLabel,
           ),
   ];
 });
