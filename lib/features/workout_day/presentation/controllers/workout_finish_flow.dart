@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iron_log/core/routes/workout_route_locations.dart';
+import 'package:iron_log/features/auth/auth.dart';
+import 'package:iron_log/features/home/data/home_local_memory.dart';
 import 'package:iron_log/features/home/presentation/components/organisms/session_picker_sheet.dart';
 import 'package:iron_log/features/home/presentation/providers/home_provider.dart';
 import 'package:iron_log/features/workout_day/domain/entities/workout_exercise.dart';
@@ -144,11 +146,12 @@ class WorkoutFinishFlow {
           onWorkoutNotStarted();
           return;
         }
+        sessionId = selectedSession.id;
         result = await controller.finishWorkout(
           mode: mode,
           exercises: exercises,
           routineId: routineId,
-          sessionId: selectedSession.id,
+          sessionId: sessionId,
           workoutId: workoutId,
           selectedDate: selectedDate,
           timerStartTime: timerStartTime,
@@ -165,6 +168,16 @@ class WorkoutFinishFlow {
           );
         }
         return;
+      }
+    }
+
+    if (mode != WorkoutMode.edit &&
+        (result.success || result.savedLocally) &&
+        routineId != null &&
+        sessionId != null) {
+      final userId = ref.read(authStateProvider).user?.uid;
+      if (userId != null) {
+        await HomeLocalMemory(userId).recordCompleted(routineId, sessionId);
       }
     }
 
