@@ -235,6 +235,15 @@ class _WorkoutHistoryPageState extends ConsumerState<WorkoutHistoryPage>
                         onTap: () => WorkoutDetailSheet.show(
                           context,
                           workout,
+                          onEvolution: () {
+                            final sessionId = workout.sessionId;
+                            final id = (sessionId == null || sessionId.isEmpty)
+                                ? 'sem-sessao'
+                                : sessionId;
+                            context.push(
+                              '/history/evolution/${Uri.encodeComponent(id)}',
+                            );
+                          },
                           onEdit: () => context.push(
                             WorkoutRouteLocations.editPath(
                               workoutId: workout.id,

@@ -8,13 +8,20 @@ class WorkoutDetailSheet extends StatelessWidget {
   /// Callback acionado quando o usuário toca em "Editar treino".
   /// Se nulo, o botão não é exibido.
   final VoidCallback? onEdit;
+  final VoidCallback? onEvolution;
 
-  const WorkoutDetailSheet({super.key, required this.workout, this.onEdit});
+  const WorkoutDetailSheet({
+    super.key,
+    required this.workout,
+    this.onEdit,
+    this.onEvolution,
+  });
 
   static void show(
     BuildContext context,
     WorkoutHistory workout, {
     VoidCallback? onEdit,
+    VoidCallback? onEvolution,
   }) {
     showModalBottomSheet(
       context: context,
@@ -23,7 +30,11 @@ class WorkoutDetailSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => WorkoutDetailSheet(workout: workout, onEdit: onEdit),
+      builder: (_) => WorkoutDetailSheet(
+        workout: workout,
+        onEdit: onEdit,
+        onEvolution: onEvolution,
+      ),
     );
   }
 
@@ -195,6 +206,21 @@ class WorkoutDetailSheet extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                     child: Column(
                       children: [
+                        if (onEvolution != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: FilledButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                onEvolution!();
+                              },
+                              icon: const Icon(Icons.show_chart, size: 18),
+                              label: const Text('Ver evolução desta sessão'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(double.infinity, 48),
+                              ),
+                            ),
+                          ),
                         if (onEdit != null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),

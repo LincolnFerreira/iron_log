@@ -8,6 +8,7 @@ import 'package:iron_log/core/routes/workout_route_locations.dart';
 import 'package:iron_log/features/auth/auth.dart';
 import 'package:iron_log/features/auth/presentation/pages/login_screen.dart';
 import 'package:iron_log/features/auth/presentation/pages/splash_screen.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/pages/exercise_evolution_page.dart';
 import 'package:iron_log/features/home/home_page.dart';
 import 'package:iron_log/features/onboarding/presentation/pages/frequency_setup_page.dart';
 import 'package:iron_log/features/onboarding/presentation/pages/methodology_setup_page.dart';
@@ -18,7 +19,6 @@ import 'package:iron_log/features/routines/presentation/pages/session_editor_pag
 import 'package:iron_log/features/settings/presentation/pages/settings_page.dart';
 import 'package:iron_log/features/workout_creation/presentation/pages/quick_workout_creation_page.dart';
 import 'package:iron_log/features/workout_day/presentation/pages/cardio_creation_page.dart';
-import 'package:iron_log/features/exercise_evolution/presentation/pages/exercise_evolution_page.dart';
 import 'package:iron_log/features/workout_history/presentation/pages/workout_history_page.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -217,6 +217,29 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: const ExerciseEvolutionPage(),
             ),
+            routes: [
+              GoRoute(
+                path: ':sessionId',
+                pageBuilder: (context, state) => AppPage(
+                  key: state.pageKey,
+                  child: ExerciseEvolutionExercisesPage(
+                    sessionId: state.pathParameters['sessionId'] ?? '',
+                  ),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':exerciseId',
+                    pageBuilder: (context, state) => AppPage(
+                      key: state.pageKey,
+                      child: ExerciseEvolutionChartPage(
+                        sessionId: state.pathParameters['sessionId'] ?? '',
+                        exerciseId: state.pathParameters['exerciseId'] ?? '',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
