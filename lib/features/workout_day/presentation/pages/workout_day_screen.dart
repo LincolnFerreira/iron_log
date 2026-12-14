@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/core/components/app_snackbar.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_idea_mark.dart';
 import 'package:iron_log/features/routines/domain/entities/search_exercise.dart';
 import 'package:iron_log/features/workout_day/data/services/workout_log_service.dart';
 import 'package:iron_log/features/workout_day/domain/entities/exercise_tag.dart';
@@ -513,6 +514,9 @@ class _WorkoutDayScreenState extends ConsumerState<WorkoutDayScreen> {
                     if (ref.watch(workoutScreenModeProvider) !=
                         WorkoutScreenMode.template)
                       const GymContextChip(),
+                    if (ref.watch(workoutScreenModeProvider) !=
+                        WorkoutScreenMode.template)
+                      const LoadIdeaNoticeBanner(),
                     Expanded(
                       child: exercises.isEmpty
                     ? Center(

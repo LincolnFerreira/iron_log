@@ -342,6 +342,138 @@ List<EvolutionTrack> evolutionTracks(
   return tracks;
 }
 
+enum LoadIdea { raise, hold, ease }
+
+/// Palpite de carga a partir da linha mais recente. Não é prescrição.
+class LoadIdeaHint {
+  const LoadIdeaHint({
+    required this.idea,
+    required this.label,
+    required this.detail,
+  });
+
+  final LoadIdea idea;
+  final String label;
+  final String detail;
+}
+
+LoadIdeaHint? loadIdeaForExercise(
+  List<EvolutionSet> sets,
+  String sessionId,
+  String exerciseId, {
+  List<EvolutionPoint> liveWork = const [],
+  DateTime? now,
+}) {
+  final tracks = evolutionTracks(sets, sessionId, exerciseId);
+  if (tracks.isEmpty && liveWork.isEmpty) return null;
+  if (tracks.isEmpty) {
+    return loadIdea(
+      pointsIncludingToday(
+        const [],
+        now: now ?? DateTime.now(),
+        unit: liveWork.first.weightUnit,
+        today: liveWork,
+      ),
+    );
+  }
+  EvolutionTrack latest = tracks.first;
+  for (final track in tracks) {
+    if (track.series.last.date.isAfter(latest.series.last.date)) {
+      latest = track;
+    }
+  }
+  return loadIdea(
+    pointsIncludingToday(
+      latest.series.points,
+      now: now ?? DateTime.now(),
+      unit: latest.weightUnit,
+      today: liveWork,
+    ),
+  );
+}
+
+/// Inclui o melhor trabalho já marcado hoje, para o palpite mudar durante o treino.
+List<EvolutionPoint> pointsIncludingToday(
+  List<EvolutionPoint> history, {
+  required DateTime now,
+  required String unit,
+  required List<EvolutionPoint> today,
+}) {
+  if (today.isEmpty) return history;
+  var best = today.first;
+  for (final point in today.skip(1)) {
+    if (point.weight > best.weight ||
+        (point.weight == best.weight && point.reps > best.reps)) {
+      best = point;
+    }
+  }
+  final day = civilDay(now);
+  final live = EvolutionPoint(
+    date: day,
+    weight: best.weight,
+    reps: best.reps,
+    weightUnit: normalizeUnit(unit),
+  );
+  final next = [...history];
+  if (next.isNotEmpty && next.last.date == day) {
+    final last = next.last;
+    if (live.weight > last.weight ||
+        (live.weight == last.weight && live.reps >= last.reps)) {
+      next[next.length - 1] = live;
+    }
+    return next;
+  }
+  next.add(live);
+  return next;
+}
+
+LoadIdeaHint? loadIdea(List<EvolutionPoint> points) {
+  if (points.length < 2) return null;
+  final last = points.last;
+  final previous = points[points.length - 2];
+  final window = points.length >= 3
+      ? points.sublist(points.length - 3)
+      : points;
+  final flat = window.every((point) => _sameLoad(point.weight, last.weight));
+  if (flat && last.reps - window.first.reps >= 3) {
+    final step = last.weight >= 40
+        ? 5.0
+        : last.weight >= 20
+        ? 2.5
+        : 1.0;
+    final next = last.weight + step;
+    return LoadIdeaHint(
+      idea: LoadIdea.raise,
+      label: 'Subir',
+      detail:
+          'A carga ficou em ${_loadText(last.weight)} ${last.weightUnit} e as repetições foram de ${window.first.reps} para ${last.reps}. Ideia: testar perto de ${_loadText(next)} ${last.weightUnit} e ver se as repetições voltam perto de ${window.first.reps}.',
+    );
+  }
+  if (last.weight + 0.51 < previous.weight ||
+      (_sameLoad(last.weight, previous.weight) &&
+          last.reps + 2 <= previous.reps)) {
+    return LoadIdeaHint(
+      idea: LoadIdea.ease,
+      label: 'Segurar',
+      detail:
+          'A última vez ficou abaixo da anterior. Ideia: manter ou aliviar, sem forçar uma subida.',
+    );
+  }
+  return LoadIdeaHint(
+    idea: LoadIdea.hold,
+    label: 'Manter',
+    detail:
+        'Ainda não aparece folga clara para subir. Ideia: repetir a última carga.',
+  );
+}
+
+bool _sameLoad(double a, double b) => (a - b).abs() < 0.51;
+
+String _loadText(double weight) {
+  if (weight == weight.roundToDouble()) return weight.toStringAsFixed(0);
+  return weight.toStringAsFixed(1);
+}
+
 String trackTitle(EvolutionTrack track) {
   final place = track.stationLabel.trim();
   if (place.isEmpty) return track.weightUnit;

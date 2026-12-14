@@ -131,8 +131,10 @@ class WorkoutDayExercises extends _$WorkoutDayExercises {
           .map(
             (data) => SessionExerciseDto.fromJson(
               data as Map<String, dynamic>,
-            ).toEntity(),
+            ),
           )
+          .where((dto) => dto.isActive != false)
+          .map((dto) => dto.toEntity())
           .toList();
 
       // Ordena exercícios por campo "order" para garantir exibição correta
