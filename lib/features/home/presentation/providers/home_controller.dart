@@ -94,7 +94,7 @@ class HomeController extends _$HomeController {
       }
       final todaysRoutine = active ?? routines.first;
       final memory = await _memory();
-      final draft = ref.read(activeWorkoutDraftProvider).valueOrNull;
+      final draft = ref.read(activeWorkoutDraftProvider).value;
       final manualHere = memory.manualRoutineId == todaysRoutine.id;
       final sessionId = resolveHomeSessionId(
         sessions: [

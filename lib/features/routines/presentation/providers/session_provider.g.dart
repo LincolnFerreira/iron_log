@@ -6,21 +6,57 @@ part of 'session_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(SessionNotifier)
+final sessionProvider = SessionNotifierProvider._();
+
+final class SessionNotifierProvider
+    extends $NotifierProvider<SessionNotifier, SessionState> {
+  SessionNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionNotifierHash();
+
+  @$internal
+  @override
+  SessionNotifier create() => SessionNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SessionState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SessionState>(value),
+    );
+  }
+}
+
 String _$sessionNotifierHash() => r'a77e3d7e3314c773b604203e0072eb67ec7aaa10';
 
-/// See also [SessionNotifier].
-@ProviderFor(SessionNotifier)
-final sessionNotifierProvider =
-    NotifierProvider<SessionNotifier, SessionState>.internal(
-      SessionNotifier.new,
-      name: r'sessionNotifierProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$sessionNotifierHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
-
-typedef _$SessionNotifier = Notifier<SessionState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$SessionNotifier extends $Notifier<SessionState> {
+  SessionState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SessionState, SessionState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SessionState, SessionState>,
+              SessionState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

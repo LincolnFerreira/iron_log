@@ -379,7 +379,7 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                           SizedBox(width: 8),
                           Text(
                             'Remover',
-                            style: const TextStyle(color: AppColors.error),
+                            style: TextStyle(color: AppColors.error),
                           ),
                         ],
                       ),

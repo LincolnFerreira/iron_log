@@ -6,25 +6,73 @@ part of 'workout_day_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$workoutDayExercisesHash() =>
-    r'03da0ae4d6f4b9e70a2a22a56a6688f50ff3bbd3';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [WorkoutDayExercises].
 @ProviderFor(WorkoutDayExercises)
-final workoutDayExercisesProvider =
-    NotifierProvider<
-      WorkoutDayExercises,
-      AsyncValue<List<WorkoutExercise>>
-    >.internal(
-      WorkoutDayExercises.new,
-      name: r'workoutDayExercisesProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$workoutDayExercisesHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final workoutDayExercisesProvider = WorkoutDayExercisesProvider._();
 
-typedef _$WorkoutDayExercises = Notifier<AsyncValue<List<WorkoutExercise>>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class WorkoutDayExercisesProvider
+    extends
+        $NotifierProvider<
+          WorkoutDayExercises,
+          AsyncValue<List<WorkoutExercise>>
+        > {
+  WorkoutDayExercisesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'workoutDayExercisesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$workoutDayExercisesHash();
+
+  @$internal
+  @override
+  WorkoutDayExercises create() => WorkoutDayExercises();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<WorkoutExercise>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<WorkoutExercise>>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$workoutDayExercisesHash() =>
+    r'446ac922a8d7aecd30561aa2fe72a179dc1b19f4';
+
+abstract class _$WorkoutDayExercises
+    extends $Notifier<AsyncValue<List<WorkoutExercise>>> {
+  AsyncValue<List<WorkoutExercise>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<List<WorkoutExercise>>,
+              AsyncValue<List<WorkoutExercise>>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<List<WorkoutExercise>>,
+                AsyncValue<List<WorkoutExercise>>
+              >,
+              AsyncValue<List<WorkoutExercise>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

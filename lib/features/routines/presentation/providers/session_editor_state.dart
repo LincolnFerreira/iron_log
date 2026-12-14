@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:iron_log/features/routines/domain/entities/routine.dart';
 import 'package:iron_log/features/routines/domain/entities/search_exercise.dart';

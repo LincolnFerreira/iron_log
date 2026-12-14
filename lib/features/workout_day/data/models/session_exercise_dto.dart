@@ -44,7 +44,7 @@ class ExerciseDataDto {
     );
   }
 
-  static String? _readEquipmentName(dynamic raw) {
+  static String? _readEquipmentName(raw) {
     if (raw is Map) return raw['name']?.toString();
     if (raw is String && raw.isNotEmpty) return raw;
     return null;
