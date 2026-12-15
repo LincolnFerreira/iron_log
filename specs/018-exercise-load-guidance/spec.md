@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft
+**Status**: Implementada. Regra de negócio e decisões: [decisoes.md](decisoes.md).
 
 **Input**: User description: "Na tela de evolução, sugerir para cada exercício se o usuário deve manter a carga ou subir, com base no histórico de sessões e na quantidade de reps feitas."
 

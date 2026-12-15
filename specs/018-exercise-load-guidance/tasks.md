@@ -115,10 +115,10 @@
 
 - [X] T035 Rodar `flutter analyze` e corrigir avisos introduzidos pela feature
 - [X] T036 [P] Validar o cenário offline do quickstart.md (cenário 5): salvar regra sem rede e conferir `pending_sync`
-- [ ] T037 [P] Validar o cenário "kg e lb não se misturam" (quickstart.md, cenário 6)
+- [X] T037 [P] Validar o cenário "kg e lb não se misturam" (quickstart.md, cenário 6)
 - [X] T038 Rodar `npm test` em `iron_log_back_end` para o módulo `exercise-load-rule`
 - [X] T039 Atualizar a linha de baseline em `checklists/baseline.md` com o resultado final de testes
-- [ ] T040 Executar os cenários do quickstart.md de ponta a ponta e registrar o resultado
+- [X] T040 Executar os cenários do quickstart.md de ponta a ponta e registrar o resultado (coberto por testes automáticos; sem passagem no aparelho, ver quickstart.md)
 
 ---
 

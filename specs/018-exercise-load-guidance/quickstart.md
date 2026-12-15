@@ -6,7 +6,8 @@
 
 - App rodando em dispositivo ou emulador com dados de teste.
 - Pelo menos um exercício com histórico em duas sessões diferentes.
-- Migração Drift v5 aplicada (abrir o app uma vez após a implementação).
+- Migração Drift v11 já está no app (a tabela `exercise_load_rules` sobe sozinha ao abrir).
+- A regra de negócio implementada está em [decisoes.md](decisoes.md).
 
 ## Comandos
 
@@ -27,7 +28,7 @@ flutter run
 
 ### 2. Sugestão automática "Subir carga" (User Story 1, cenário 1)
 
-1. Registre o mesmo exercício com a mesma carga em 4 treinos diferentes.
+1. Registre o mesmo exercício, na mesma unidade, em 5 treinos sem subir a carga.
 2. Abra a lista de exercícios da sessão.
 3. **Esperado**: chip "Subir carga" com "Automática · 4 treinos".
 
@@ -47,12 +48,16 @@ flutter run
 
 1. Ative o modo avião.
 2. Edite a regra personalizada e salve.
-3. **Esperado**: a regra é salva e aparece na tela. Nenhum erro de rede é mostrado. Após reconectar, o campo `pending_sync` continua verdadeiro (sincronização pendente, fora desta entrega).
+3. **Esperado**: a regra é salva e aparece na tela. Sem rede, `pendingSync` fica verdadeiro. Ao sincronizar de novo, o app envia a regra e, se o servidor responder, marca como sincronizada.
 
 ### 6. Kg e lb não se misturam
 
 1. Registre o exercício em kg em um treino e em lb em outro.
 2. **Esperado**: a sugestão usa apenas a linha da unidade mais recente, e a unidade aparece no texto.
+
+## Resultado desta entrega
+
+Os cenários 1 a 6 foram cobertos por testes automáticos (domínio, widget, repositório, sync e migração Drift). O cenário 6 está em `exercise_evolution_test.dart` (`kg e lb não entram na mesma sugestão`). Não houve passagem manual no aparelho.
 
 ## Testes automatizados
 
