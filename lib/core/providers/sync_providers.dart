@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/core/database/app_database.dart';
 import 'package:iron_log/core/services/http_service.dart';
 import 'package:iron_log/core/sync/sync_manager.dart';
+import 'package:iron_log/features/auth/auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sync_providers.g.dart';
@@ -24,6 +25,8 @@ final syncManagerProvider = Provider<SyncManager>((ref) {
     dio: dio.dio,
     database: database,
     connectivity: connectivity,
+    // Lido na hora do sync, não na criação: a conta pode trocar depois.
+    currentUserId: () => ref.read(authStateProvider).user?.uid ?? '',
   );
 });
 

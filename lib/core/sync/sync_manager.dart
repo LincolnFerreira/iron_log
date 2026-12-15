@@ -7,8 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:iron_log/core/database/app_database.dart';
 import 'package:iron_log/core/debug/diag_log.dart';
 import 'package:iron_log/core/network/connectivity_utils.dart';
+import 'package:iron_log/core/sync/exercise_load_rule_sync.dart';
 import 'package:iron_log/core/sync/training_place_sync.dart';
 import 'package:iron_log/core/sync/workout_outbox_sync.dart';
+
+String _noUser() => '';
 
 Map<String, dynamic> workoutSessionSyncJson({
   required String id,
@@ -59,6 +62,9 @@ class SyncManager {
   final AppDatabase database;
   final Connectivity connectivity;
 
+  /// uid do usuário logado. Regras de outras contas não são enviadas.
+  final String Function() currentUserId;
+
   // State tracking
   bool _isSyncing = false;
   DateTime? _lastSyncTime;
@@ -72,6 +78,7 @@ class SyncManager {
     required this.dio,
     required this.database,
     required this.connectivity,
+    this.currentUserId = _noUser,
   }) {
     _initConnectivityListener();
   }
@@ -127,6 +134,15 @@ class SyncManager {
       try {
         await flushTrainingPlaces(database: database, dio: dio);
         await flushWorkoutOutbox(database: database, dio: dio);
+      } catch (_) {}
+
+      // Regras de carga (feature 018) têm endpoint próprio, fora do /sync.
+      try {
+        await flushExerciseLoadRules(
+          database: database,
+          dio: dio,
+          userId: currentUserId(),
+        );
       } catch (_) {}
 
       // Collect all pending changes from local database
@@ -322,6 +338,11 @@ class SyncManager {
       database.exerciseStations,
     )..where((s) => s.pendingSync.equals(true))).get();
 
+    final loadRules = await countPendingExerciseLoadRules(
+      database: database,
+      userId: currentUserId(),
+    );
+
     return routines.length +
         sessions.length +
         workouts.length +
@@ -330,7 +351,8 @@ class SyncManager {
         restDays.length +
         workoutOutboxRows.length +
         gyms.length +
-        stations.length;
+        stations.length +
+        loadRules;
   }
 
   /// Mark entity as synced in local database
