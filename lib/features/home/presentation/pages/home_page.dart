@@ -86,7 +86,7 @@ class _HomePageState extends ConsumerState<HomePage>
         onStartWorkout: () => _navigateToWorkout(context, ref),
         onContinueWorkout: () {
           final draftId =
-              ref.read(activeWorkoutDraftProvider).valueOrNull?.id;
+              ref.read(activeWorkoutDraftProvider).value?.id;
           if (draftId != null) {
             _navigateToResume(context, draftId);
           }
@@ -141,7 +141,7 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   void _navigateToWorkout(BuildContext context, WidgetRef ref) async {
-    final activeDraft = ref.read(activeWorkoutDraftProvider).valueOrNull;
+    final activeDraft = ref.read(activeWorkoutDraftProvider).value;
     if (activeDraft != null && context.mounted) {
       final proceed = await showDialog<bool>(
         context: context,

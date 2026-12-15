@@ -38,7 +38,7 @@ class AvailableExercisesList extends ConsumerWidget {
         query: searchState.query,
         onExerciseCreated: (exercise) {
           ref
-              .read(sessionExerciseSelectionNotifierProvider.notifier)
+              .read(sessionExerciseSelectionProvider.notifier)
               .toggleExercise(exercise);
         },
       );

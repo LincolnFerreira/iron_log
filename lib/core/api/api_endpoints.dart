@@ -57,6 +57,9 @@ class ApiEndpoints {
 
   // Rest Day endpoints
   static const String restDay = '/rest-day';
+  // Regra de carga por exercício (feature 018): GET e PUT no mesmo caminho.
+  static const String exerciseLoadRule = '/exercise-load-rule';
+  static const String exerciseLoadRuleAll = '/exercise-load-rule/all';
 
   // Workout history per exercise
   static String exerciseLastSets(

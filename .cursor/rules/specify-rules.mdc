@@ -70,10 +70,10 @@ Unit/widget: `test/` + `getTestProviderOverrides()`. E2E: Patrol em
 
 ## Plano ativo
 
-**Plan**: `specs/013-collapsible-workout-footer/plan.md`  
-**Spec**: `specs/013-collapsible-workout-footer/spec.md`  
-**Contracts**: `specs/013-collapsible-workout-footer/contracts/ui-contract.md`  
-**Quickstart**: `specs/013-collapsible-workout-footer/quickstart.md`
+**Plan**: `specs/018-exercise-load-guidance/plan.md`  
+**Spec**: `specs/018-exercise-load-guidance/spec.md`  
+**Contracts**: `specs/018-exercise-load-guidance/contracts/load-guidance-ui.md`  
+**Quickstart**: `specs/018-exercise-load-guidance/quickstart.md`
 
 013 rodapé colapsável: níveis padrão/peek por gesto na área superior; CTAs e
 fluxos funcionais congelados; sheet modal como fase 2 opcional.

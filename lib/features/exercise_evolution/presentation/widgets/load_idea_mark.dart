@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iron_log/core/app_colors.dart';
 import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_evolution_provider.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_load_rule_provider.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_idea_notice_store.dart';
 
 final loadIdeaNoticeVisibleProvider = FutureProvider<bool>((ref) async {
@@ -27,12 +28,17 @@ class LoadIdeaMark extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final setsAsync = ref.watch(exerciseEvolutionSetsProvider);
+    final rule = ref
+        .watch(exerciseLoadRuleProvider((sessionId!, exerciseId)))
+        .value
+        ?.toCustomRule();
     final hint = setsAsync.maybeWhen(
       data: (sets) => loadIdeaForExercise(
         sets,
         sessionId!,
         exerciseId,
         liveWork: liveWork,
+        customRule: rule,
       ),
       orElse: () => liveWork.isEmpty
           ? null
@@ -41,6 +47,7 @@ class LoadIdeaMark extends ConsumerWidget {
               sessionId!,
               exerciseId,
               liveWork: liveWork,
+              customRule: rule,
             ),
     );
     if (hint == null) return const SizedBox.shrink();

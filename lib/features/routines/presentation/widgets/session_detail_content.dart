@@ -136,7 +136,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
     final notifier = ref.read(
 
-      sessionExerciseSelectionNotifierProvider.notifier,
+      sessionExerciseSelectionProvider.notifier,
 
     );
 
@@ -429,7 +429,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
             ref
 
-                .read(sessionExerciseSelectionNotifierProvider.notifier)
+                .read(sessionExerciseSelectionProvider.notifier)
 
                 .toggleExercise(exercise);
 
@@ -527,7 +527,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
             ref
 
-                .read(sessionExerciseSelectionNotifierProvider.notifier)
+                .read(sessionExerciseSelectionProvider.notifier)
 
                 .toggleExercise(exercise);
 
@@ -601,7 +601,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
 
 
-    final sessionNotifier = ref.read(sessionNotifierProvider.notifier);
+    final sessionNotifier = ref.read(sessionProvider.notifier);
 
     final isEditing = widget.session != null;
 
@@ -697,7 +697,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
       } else {
 
-        final error = ref.read(sessionNotifierProvider).error;
+        final error = ref.read(sessionProvider).error;
 
         showRoutineUiFeedback(
           ref,
@@ -715,7 +715,7 @@ class _SessionDetailContentState extends ConsumerState<SessionDetailContent> {
 
 
 
-      final error = ref.read(sessionNotifierProvider).error;
+      final error = ref.read(sessionProvider).error;
 
       showRoutineUiFeedback(
         ref,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:iron_log/core/providers/sync_providers.dart';
 import 'package:iron_log/core/services/http_error_handler.dart';
 import 'package:iron_log/features/auth/auth.dart';

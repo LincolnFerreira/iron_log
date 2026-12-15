@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
+import 'package:iron_log/features/exercise_evolution/domain/load_guidance.dart';
 
 EvolutionSet _set({
   String id = 'ex-1',
@@ -193,7 +194,7 @@ void main() {
     expect(sessions.first.exerciseCount, 1);
   });
 
-  test('mesma carga e mais reps sugere subir', () {
+  test('três treinos na mesma carga ainda sugerem manter', () {
     final hint = loadIdea([
       EvolutionPoint(
         date: DateTime(2026, 11, 1),
@@ -215,8 +216,7 @@ void main() {
       ),
     ]);
 
-    expect(hint?.idea, LoadIdea.raise);
-    expect(hint?.detail, contains('95'));
+    expect(hint?.idea, LoadIdea.hold);
   });
 
   test('série marcada hoje entra no palpite', () {
@@ -243,10 +243,10 @@ void main() {
       ),
     );
 
-    expect(hint?.idea, LoadIdea.raise);
+    expect(hint?.idea, LoadIdea.hold);
   });
 
-  test('queda de carga sugere segurar', () {
+  test('queda de carga sugere manter, sem forçar subida', () {
     final hint = loadIdea([
       EvolutionPoint(
         date: DateTime(2026, 11, 1),
@@ -262,7 +262,35 @@ void main() {
       ),
     ]);
 
-    expect(hint?.idea, LoadIdea.ease);
+    expect(hint?.idea, LoadIdea.hold);
+  });
+
+  test('kg e lb não entram na mesma sugestão', () {
+    final sets = [
+      for (var day = 1; day <= 5; day++)
+        _set(
+          at: DateTime(2026, 1, day),
+          weight: 100,
+          reps: 8,
+          unit: 'kg',
+          sessionId: 's',
+        ),
+      for (var day = 1; day <= 5; day++)
+        _set(
+          at: DateTime(2026, 2, day),
+          weight: 20,
+          reps: 8,
+          unit: 'lb',
+          sessionId: 's',
+        ),
+    ];
+
+    final guidance = loadGuidanceForExercise(sets, 's', 'ex-1');
+
+    expect(guidance?.weightUnit, 'lb');
+    expect(guidance?.sessionsConsidered, 5);
+    expect(guidance?.kind, LoadGuidanceKind.raise);
+    expect(guidance?.referenceLoad, 22.5);
   });
 
   test('lista de exercícios é única e alfabética', () {

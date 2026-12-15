@@ -9920,6 +9920,577 @@ class ExerciseStationsCompanion extends UpdateCompanion<ExerciseStation> {
   }
 }
 
+class $ExerciseLoadRulesTable extends ExerciseLoadRules
+    with TableInfo<$ExerciseLoadRulesTable, ExerciseLoadRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseLoadRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseIdMeta = const VerificationMeta(
+    'exerciseId',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+    'exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _minRepsMeta = const VerificationMeta(
+    'minReps',
+  );
+  @override
+  late final GeneratedColumn<int> minReps = GeneratedColumn<int>(
+    'min_reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(10),
+  );
+  static const VerificationMeta _workoutsThresholdMeta = const VerificationMeta(
+    'workoutsThreshold',
+  );
+  @override
+  late final GeneratedColumn<int> workoutsThreshold = GeneratedColumn<int>(
+    'workouts_threshold',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _pendingSyncMeta = const VerificationMeta(
+    'pendingSync',
+  );
+  @override
+  late final GeneratedColumn<bool> pendingSync = GeneratedColumn<bool>(
+    'pending_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    userId,
+    exerciseId,
+    sessionId,
+    minReps,
+    workoutsThreshold,
+    deleted,
+    version,
+    pendingSync,
+    syncedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_load_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExerciseLoadRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(
+        _exerciseIdMeta,
+        exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('min_reps')) {
+      context.handle(
+        _minRepsMeta,
+        minReps.isAcceptableOrUnknown(data['min_reps']!, _minRepsMeta),
+      );
+    }
+    if (data.containsKey('workouts_threshold')) {
+      context.handle(
+        _workoutsThresholdMeta,
+        workoutsThreshold.isAcceptableOrUnknown(
+          data['workouts_threshold']!,
+          _workoutsThresholdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('pending_sync')) {
+      context.handle(
+        _pendingSyncMeta,
+        pendingSync.isAcceptableOrUnknown(
+          data['pending_sync']!,
+          _pendingSyncMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, exerciseId, sessionId};
+  @override
+  ExerciseLoadRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseLoadRule(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      exerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      minReps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_reps'],
+      )!,
+      workoutsThreshold: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}workouts_threshold'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      pendingSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending_sync'],
+      )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+    );
+  }
+
+  @override
+  $ExerciseLoadRulesTable createAlias(String alias) {
+    return $ExerciseLoadRulesTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseLoadRule extends DataClass
+    implements Insertable<ExerciseLoadRule> {
+  final String userId;
+  final String exerciseId;
+  final String sessionId;
+  final int minReps;
+  final int workoutsThreshold;
+  final bool deleted;
+  final int version;
+  final bool pendingSync;
+  final DateTime? syncedAt;
+  const ExerciseLoadRule({
+    required this.userId,
+    required this.exerciseId,
+    required this.sessionId,
+    required this.minReps,
+    required this.workoutsThreshold,
+    required this.deleted,
+    required this.version,
+    required this.pendingSync,
+    this.syncedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['session_id'] = Variable<String>(sessionId);
+    map['min_reps'] = Variable<int>(minReps);
+    map['workouts_threshold'] = Variable<int>(workoutsThreshold);
+    map['deleted'] = Variable<bool>(deleted);
+    map['version'] = Variable<int>(version);
+    map['pending_sync'] = Variable<bool>(pendingSync);
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    return map;
+  }
+
+  ExerciseLoadRulesCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseLoadRulesCompanion(
+      userId: Value(userId),
+      exerciseId: Value(exerciseId),
+      sessionId: Value(sessionId),
+      minReps: Value(minReps),
+      workoutsThreshold: Value(workoutsThreshold),
+      deleted: Value(deleted),
+      version: Value(version),
+      pendingSync: Value(pendingSync),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+    );
+  }
+
+  factory ExerciseLoadRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseLoadRule(
+      userId: serializer.fromJson<String>(json['userId']),
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      minReps: serializer.fromJson<int>(json['minReps']),
+      workoutsThreshold: serializer.fromJson<int>(json['workoutsThreshold']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      version: serializer.fromJson<int>(json['version']),
+      pendingSync: serializer.fromJson<bool>(json['pendingSync']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'minReps': serializer.toJson<int>(minReps),
+      'workoutsThreshold': serializer.toJson<int>(workoutsThreshold),
+      'deleted': serializer.toJson<bool>(deleted),
+      'version': serializer.toJson<int>(version),
+      'pendingSync': serializer.toJson<bool>(pendingSync),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+    };
+  }
+
+  ExerciseLoadRule copyWith({
+    String? userId,
+    String? exerciseId,
+    String? sessionId,
+    int? minReps,
+    int? workoutsThreshold,
+    bool? deleted,
+    int? version,
+    bool? pendingSync,
+    Value<DateTime?> syncedAt = const Value.absent(),
+  }) => ExerciseLoadRule(
+    userId: userId ?? this.userId,
+    exerciseId: exerciseId ?? this.exerciseId,
+    sessionId: sessionId ?? this.sessionId,
+    minReps: minReps ?? this.minReps,
+    workoutsThreshold: workoutsThreshold ?? this.workoutsThreshold,
+    deleted: deleted ?? this.deleted,
+    version: version ?? this.version,
+    pendingSync: pendingSync ?? this.pendingSync,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+  );
+  ExerciseLoadRule copyWithCompanion(ExerciseLoadRulesCompanion data) {
+    return ExerciseLoadRule(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      exerciseId: data.exerciseId.present
+          ? data.exerciseId.value
+          : this.exerciseId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      minReps: data.minReps.present ? data.minReps.value : this.minReps,
+      workoutsThreshold: data.workoutsThreshold.present
+          ? data.workoutsThreshold.value
+          : this.workoutsThreshold,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      version: data.version.present ? data.version.value : this.version,
+      pendingSync: data.pendingSync.present
+          ? data.pendingSync.value
+          : this.pendingSync,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseLoadRule(')
+          ..write('userId: $userId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('minReps: $minReps, ')
+          ..write('workoutsThreshold: $workoutsThreshold, ')
+          ..write('deleted: $deleted, ')
+          ..write('version: $version, ')
+          ..write('pendingSync: $pendingSync, ')
+          ..write('syncedAt: $syncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    exerciseId,
+    sessionId,
+    minReps,
+    workoutsThreshold,
+    deleted,
+    version,
+    pendingSync,
+    syncedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseLoadRule &&
+          other.userId == this.userId &&
+          other.exerciseId == this.exerciseId &&
+          other.sessionId == this.sessionId &&
+          other.minReps == this.minReps &&
+          other.workoutsThreshold == this.workoutsThreshold &&
+          other.deleted == this.deleted &&
+          other.version == this.version &&
+          other.pendingSync == this.pendingSync &&
+          other.syncedAt == this.syncedAt);
+}
+
+class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
+  final Value<String> userId;
+  final Value<String> exerciseId;
+  final Value<String> sessionId;
+  final Value<int> minReps;
+  final Value<int> workoutsThreshold;
+  final Value<bool> deleted;
+  final Value<int> version;
+  final Value<bool> pendingSync;
+  final Value<DateTime?> syncedAt;
+  final Value<int> rowid;
+  const ExerciseLoadRulesCompanion({
+    this.userId = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.minReps = const Value.absent(),
+    this.workoutsThreshold = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.version = const Value.absent(),
+    this.pendingSync = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseLoadRulesCompanion.insert({
+    required String userId,
+    required String exerciseId,
+    this.sessionId = const Value.absent(),
+    this.minReps = const Value.absent(),
+    this.workoutsThreshold = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.version = const Value.absent(),
+    this.pendingSync = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId),
+       exerciseId = Value(exerciseId);
+  static Insertable<ExerciseLoadRule> custom({
+    Expression<String>? userId,
+    Expression<String>? exerciseId,
+    Expression<String>? sessionId,
+    Expression<int>? minReps,
+    Expression<int>? workoutsThreshold,
+    Expression<bool>? deleted,
+    Expression<int>? version,
+    Expression<bool>? pendingSync,
+    Expression<DateTime>? syncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (minReps != null) 'min_reps': minReps,
+      if (workoutsThreshold != null) 'workouts_threshold': workoutsThreshold,
+      if (deleted != null) 'deleted': deleted,
+      if (version != null) 'version': version,
+      if (pendingSync != null) 'pending_sync': pendingSync,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseLoadRulesCompanion copyWith({
+    Value<String>? userId,
+    Value<String>? exerciseId,
+    Value<String>? sessionId,
+    Value<int>? minReps,
+    Value<int>? workoutsThreshold,
+    Value<bool>? deleted,
+    Value<int>? version,
+    Value<bool>? pendingSync,
+    Value<DateTime?>? syncedAt,
+    Value<int>? rowid,
+  }) {
+    return ExerciseLoadRulesCompanion(
+      userId: userId ?? this.userId,
+      exerciseId: exerciseId ?? this.exerciseId,
+      sessionId: sessionId ?? this.sessionId,
+      minReps: minReps ?? this.minReps,
+      workoutsThreshold: workoutsThreshold ?? this.workoutsThreshold,
+      deleted: deleted ?? this.deleted,
+      version: version ?? this.version,
+      pendingSync: pendingSync ?? this.pendingSync,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (minReps.present) {
+      map['min_reps'] = Variable<int>(minReps.value);
+    }
+    if (workoutsThreshold.present) {
+      map['workouts_threshold'] = Variable<int>(workoutsThreshold.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (pendingSync.present) {
+      map['pending_sync'] = Variable<bool>(pendingSync.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseLoadRulesCompanion(')
+          ..write('userId: $userId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('minReps: $minReps, ')
+          ..write('workoutsThreshold: $workoutsThreshold, ')
+          ..write('deleted: $deleted, ')
+          ..write('version: $version, ')
+          ..write('pendingSync: $pendingSync, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9943,6 +10514,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ExerciseStationsTable exerciseStations = $ExerciseStationsTable(
     this,
   );
+  late final $ExerciseLoadRulesTable exerciseLoadRules =
+      $ExerciseLoadRulesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9960,6 +10533,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     workoutDrafts,
     gyms,
     exerciseStations,
+    exerciseLoadRules,
   ];
 }
 
@@ -10256,7 +10830,16 @@ class $$RoutinesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RoutinesTable, Routine>(table),
+                  BaseReferences<_$AppDatabase, $RoutinesTable, Routine>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10547,7 +11130,16 @@ class $$SessionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SessionsTable, Session>(table),
+                  BaseReferences<_$AppDatabase, $SessionsTable, Session>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10889,7 +11481,16 @@ class $$SessionExercisesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SessionExercisesTable, SessionExercise>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SessionExercisesTable,
+                    SessionExercise
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11444,7 +12045,16 @@ class $$ExercisesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ExercisesTable, Exercise>(table),
+                  BaseReferences<_$AppDatabase, $ExercisesTable, Exercise>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11900,7 +12510,16 @@ class $$WorkoutSessionsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutSessionsTable, WorkoutSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutSessionsTable,
+                    WorkoutSession
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12491,7 +13110,16 @@ class $$SerieLogsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$SerieLogsTable, SerieLog>(table),
+                  BaseReferences<_$AppDatabase, $SerieLogsTable, SerieLog>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12835,7 +13463,16 @@ class $$TechniqueBlocksTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TechniqueBlocksTable, TechniqueBlock>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TechniqueBlocksTable,
+                    TechniqueBlock
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13188,7 +13825,16 @@ class $$RestDaysTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RestDaysTable, RestDay>(table),
+                  BaseReferences<_$AppDatabase, $RestDaysTable, RestDay>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13372,7 +14018,16 @@ class $$WorkoutOutboxTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutOutboxTable, WorkoutOutboxData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutOutboxTable,
+                    WorkoutOutboxData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -13879,7 +14534,16 @@ class $$WorkoutDraftsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WorkoutDraftsTable, WorkoutDraftRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorkoutDraftsTable,
+                    WorkoutDraftRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -14133,7 +14797,12 @@ class $$GymsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$GymsTable, Gym>(table),
+                  BaseReferences<_$AppDatabase, $GymsTable, Gym>(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -14515,7 +15184,16 @@ class $$ExerciseStationsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ExerciseStationsTable, ExerciseStation>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExerciseStationsTable,
+                    ExerciseStation
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -14537,6 +15215,310 @@ typedef $$ExerciseStationsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ExerciseStationsTable, ExerciseStation>,
       ),
       ExerciseStation,
+      PrefetchHooks Function()
+    >;
+typedef $$ExerciseLoadRulesTableCreateCompanionBuilder =
+    ExerciseLoadRulesCompanion Function({
+      required String userId,
+      required String exerciseId,
+      Value<String> sessionId,
+      Value<int> minReps,
+      Value<int> workoutsThreshold,
+      Value<bool> deleted,
+      Value<int> version,
+      Value<bool> pendingSync,
+      Value<DateTime?> syncedAt,
+      Value<int> rowid,
+    });
+typedef $$ExerciseLoadRulesTableUpdateCompanionBuilder =
+    ExerciseLoadRulesCompanion Function({
+      Value<String> userId,
+      Value<String> exerciseId,
+      Value<String> sessionId,
+      Value<int> minReps,
+      Value<int> workoutsThreshold,
+      Value<bool> deleted,
+      Value<int> version,
+      Value<bool> pendingSync,
+      Value<DateTime?> syncedAt,
+      Value<int> rowid,
+    });
+
+class $$ExerciseLoadRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $ExerciseLoadRulesTable> {
+  $$ExerciseLoadRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minReps => $composableBuilder(
+    column: $table.minReps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get workoutsThreshold => $composableBuilder(
+    column: $table.workoutsThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExerciseLoadRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExerciseLoadRulesTable> {
+  $$ExerciseLoadRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minReps => $composableBuilder(
+    column: $table.minReps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get workoutsThreshold => $composableBuilder(
+    column: $table.workoutsThreshold,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExerciseLoadRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExerciseLoadRulesTable> {
+  $$ExerciseLoadRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseId => $composableBuilder(
+    column: $table.exerciseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<int> get minReps =>
+      $composableBuilder(column: $table.minReps, builder: (column) => column);
+
+  GeneratedColumn<int> get workoutsThreshold => $composableBuilder(
+    column: $table.workoutsThreshold,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendingSync => $composableBuilder(
+    column: $table.pendingSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+}
+
+class $$ExerciseLoadRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExerciseLoadRulesTable,
+          ExerciseLoadRule,
+          $$ExerciseLoadRulesTableFilterComposer,
+          $$ExerciseLoadRulesTableOrderingComposer,
+          $$ExerciseLoadRulesTableAnnotationComposer,
+          $$ExerciseLoadRulesTableCreateCompanionBuilder,
+          $$ExerciseLoadRulesTableUpdateCompanionBuilder,
+          (
+            ExerciseLoadRule,
+            BaseReferences<
+              _$AppDatabase,
+              $ExerciseLoadRulesTable,
+              ExerciseLoadRule
+            >,
+          ),
+          ExerciseLoadRule,
+          PrefetchHooks Function()
+        > {
+  $$ExerciseLoadRulesTableTableManager(
+    _$AppDatabase db,
+    $ExerciseLoadRulesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseLoadRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseLoadRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseLoadRulesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<String> exerciseId = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<int> minReps = const Value.absent(),
+                Value<int> workoutsThreshold = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseLoadRulesCompanion(
+                userId: userId,
+                exerciseId: exerciseId,
+                sessionId: sessionId,
+                minReps: minReps,
+                workoutsThreshold: workoutsThreshold,
+                deleted: deleted,
+                version: version,
+                pendingSync: pendingSync,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                required String exerciseId,
+                Value<String> sessionId = const Value.absent(),
+                Value<int> minReps = const Value.absent(),
+                Value<int> workoutsThreshold = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> pendingSync = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseLoadRulesCompanion.insert(
+                userId: userId,
+                exerciseId: exerciseId,
+                sessionId: sessionId,
+                minReps: minReps,
+                workoutsThreshold: workoutsThreshold,
+                deleted: deleted,
+                version: version,
+                pendingSync: pendingSync,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExerciseLoadRulesTable, ExerciseLoadRule>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExerciseLoadRulesTable,
+                    ExerciseLoadRule
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExerciseLoadRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExerciseLoadRulesTable,
+      ExerciseLoadRule,
+      $$ExerciseLoadRulesTableFilterComposer,
+      $$ExerciseLoadRulesTableOrderingComposer,
+      $$ExerciseLoadRulesTableAnnotationComposer,
+      $$ExerciseLoadRulesTableCreateCompanionBuilder,
+      $$ExerciseLoadRulesTableUpdateCompanionBuilder,
+      (
+        ExerciseLoadRule,
+        BaseReferences<
+          _$AppDatabase,
+          $ExerciseLoadRulesTable,
+          ExerciseLoadRule
+        >,
+      ),
+      ExerciseLoadRule,
       PrefetchHooks Function()
     >;
 
@@ -14566,4 +15548,6 @@ class $AppDatabaseManager {
   $$GymsTableTableManager get gyms => $$GymsTableTableManager(_db, _db.gyms);
   $$ExerciseStationsTableTableManager get exerciseStations =>
       $$ExerciseStationsTableTableManager(_db, _db.exerciseStations);
+  $$ExerciseLoadRulesTableTableManager get exerciseLoadRules =>
+      $$ExerciseLoadRulesTableTableManager(_db, _db.exerciseLoadRules);
 }
