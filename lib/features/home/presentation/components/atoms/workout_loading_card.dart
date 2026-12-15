@@ -134,8 +134,12 @@ class _SkeletonState extends State<Skeleton>
             return LinearGradient(
               begin: Alignment(-1 + _controller.value * 2, 0),
               end: Alignment(1 + _controller.value * 2, 0),
-              colors: [Colors.grey[300]!, Colors.grey[100]!, Colors.grey[300]!],
-              stops: const [0.1, 0.3, 0.4],
+              colors: const [
+                Color(0xFFE7EBF0),
+                Color(0xFFF7F8FA),
+                Color(0xFFE7EBF0),
+              ],
+              stops: const [0.1, 0.45, 0.8],
             ).createShader(rect);
           },
           blendMode: BlendMode.srcATop,
