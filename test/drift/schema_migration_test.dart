@@ -13,19 +13,27 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  test('schema v10 snapshot matches AppDatabase', () async {
+  test('schema v11 snapshot matches AppDatabase', () async {
+    final connection = await verifier.startAt(11);
+    final db = AppDatabase(connection);
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 11);
+  });
+
+  test('migração v10 -> v11 adiciona deleted e mantém o schema', () async {
     final connection = await verifier.startAt(10);
     final db = AppDatabase(connection);
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 10);
+    await verifier.migrateAndValidate(db, 11);
   });
 
-  test('migration v9 -> v10 creates exercise_load_rules and keeps schema', () async {
+  test('migração v9 -> v11 percorre todos os passos e mantém o schema', () async {
     final connection = await verifier.startAt(9);
     final db = AppDatabase(connection);
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 10);
+    await verifier.migrateAndValidate(db, 11);
   });
 }

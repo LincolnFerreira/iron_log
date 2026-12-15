@@ -13,6 +13,9 @@ class ExerciseLoadRules extends Table {
   IntColumn get minReps => integer().withDefault(const Constant(10))();
   IntColumn get workoutsThreshold => integer().withDefault(const Constant(4))();
 
+  // Tombstone: "voltar à automática" marca deleted=true para o sync propagar.
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
   // Offline-first sync fields
   IntColumn get version => integer().withDefault(const Constant(1))();
   BoolColumn get pendingSync => boolean().withDefault(const Constant(true))();

@@ -9982,6 +9982,21 @@ class $ExerciseLoadRulesTable extends ExerciseLoadRules
     requiredDuringInsert: false,
     defaultValue: const Constant(4),
   );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _versionMeta = const VerificationMeta(
     'version',
   );
@@ -10027,6 +10042,7 @@ class $ExerciseLoadRulesTable extends ExerciseLoadRules
     sessionId,
     minReps,
     workoutsThreshold,
+    deleted,
     version,
     pendingSync,
     syncedAt,
@@ -10080,6 +10096,12 @@ class $ExerciseLoadRulesTable extends ExerciseLoadRules
         ),
       );
     }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
     if (data.containsKey('version')) {
       context.handle(
         _versionMeta,
@@ -10130,6 +10152,10 @@ class $ExerciseLoadRulesTable extends ExerciseLoadRules
         DriftSqlType.int,
         data['${effectivePrefix}workouts_threshold'],
       )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
       version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}version'],
@@ -10158,6 +10184,7 @@ class ExerciseLoadRule extends DataClass
   final String sessionId;
   final int minReps;
   final int workoutsThreshold;
+  final bool deleted;
   final int version;
   final bool pendingSync;
   final DateTime? syncedAt;
@@ -10167,6 +10194,7 @@ class ExerciseLoadRule extends DataClass
     required this.sessionId,
     required this.minReps,
     required this.workoutsThreshold,
+    required this.deleted,
     required this.version,
     required this.pendingSync,
     this.syncedAt,
@@ -10179,6 +10207,7 @@ class ExerciseLoadRule extends DataClass
     map['session_id'] = Variable<String>(sessionId);
     map['min_reps'] = Variable<int>(minReps);
     map['workouts_threshold'] = Variable<int>(workoutsThreshold);
+    map['deleted'] = Variable<bool>(deleted);
     map['version'] = Variable<int>(version);
     map['pending_sync'] = Variable<bool>(pendingSync);
     if (!nullToAbsent || syncedAt != null) {
@@ -10194,6 +10223,7 @@ class ExerciseLoadRule extends DataClass
       sessionId: Value(sessionId),
       minReps: Value(minReps),
       workoutsThreshold: Value(workoutsThreshold),
+      deleted: Value(deleted),
       version: Value(version),
       pendingSync: Value(pendingSync),
       syncedAt: syncedAt == null && nullToAbsent
@@ -10213,6 +10243,7 @@ class ExerciseLoadRule extends DataClass
       sessionId: serializer.fromJson<String>(json['sessionId']),
       minReps: serializer.fromJson<int>(json['minReps']),
       workoutsThreshold: serializer.fromJson<int>(json['workoutsThreshold']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
       version: serializer.fromJson<int>(json['version']),
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
       syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
@@ -10227,6 +10258,7 @@ class ExerciseLoadRule extends DataClass
       'sessionId': serializer.toJson<String>(sessionId),
       'minReps': serializer.toJson<int>(minReps),
       'workoutsThreshold': serializer.toJson<int>(workoutsThreshold),
+      'deleted': serializer.toJson<bool>(deleted),
       'version': serializer.toJson<int>(version),
       'pendingSync': serializer.toJson<bool>(pendingSync),
       'syncedAt': serializer.toJson<DateTime?>(syncedAt),
@@ -10239,6 +10271,7 @@ class ExerciseLoadRule extends DataClass
     String? sessionId,
     int? minReps,
     int? workoutsThreshold,
+    bool? deleted,
     int? version,
     bool? pendingSync,
     Value<DateTime?> syncedAt = const Value.absent(),
@@ -10248,6 +10281,7 @@ class ExerciseLoadRule extends DataClass
     sessionId: sessionId ?? this.sessionId,
     minReps: minReps ?? this.minReps,
     workoutsThreshold: workoutsThreshold ?? this.workoutsThreshold,
+    deleted: deleted ?? this.deleted,
     version: version ?? this.version,
     pendingSync: pendingSync ?? this.pendingSync,
     syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
@@ -10263,6 +10297,7 @@ class ExerciseLoadRule extends DataClass
       workoutsThreshold: data.workoutsThreshold.present
           ? data.workoutsThreshold.value
           : this.workoutsThreshold,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
       version: data.version.present ? data.version.value : this.version,
       pendingSync: data.pendingSync.present
           ? data.pendingSync.value
@@ -10279,6 +10314,7 @@ class ExerciseLoadRule extends DataClass
           ..write('sessionId: $sessionId, ')
           ..write('minReps: $minReps, ')
           ..write('workoutsThreshold: $workoutsThreshold, ')
+          ..write('deleted: $deleted, ')
           ..write('version: $version, ')
           ..write('pendingSync: $pendingSync, ')
           ..write('syncedAt: $syncedAt')
@@ -10293,6 +10329,7 @@ class ExerciseLoadRule extends DataClass
     sessionId,
     minReps,
     workoutsThreshold,
+    deleted,
     version,
     pendingSync,
     syncedAt,
@@ -10306,6 +10343,7 @@ class ExerciseLoadRule extends DataClass
           other.sessionId == this.sessionId &&
           other.minReps == this.minReps &&
           other.workoutsThreshold == this.workoutsThreshold &&
+          other.deleted == this.deleted &&
           other.version == this.version &&
           other.pendingSync == this.pendingSync &&
           other.syncedAt == this.syncedAt);
@@ -10317,6 +10355,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
   final Value<String> sessionId;
   final Value<int> minReps;
   final Value<int> workoutsThreshold;
+  final Value<bool> deleted;
   final Value<int> version;
   final Value<bool> pendingSync;
   final Value<DateTime?> syncedAt;
@@ -10327,6 +10366,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
     this.sessionId = const Value.absent(),
     this.minReps = const Value.absent(),
     this.workoutsThreshold = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.version = const Value.absent(),
     this.pendingSync = const Value.absent(),
     this.syncedAt = const Value.absent(),
@@ -10338,6 +10378,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
     this.sessionId = const Value.absent(),
     this.minReps = const Value.absent(),
     this.workoutsThreshold = const Value.absent(),
+    this.deleted = const Value.absent(),
     this.version = const Value.absent(),
     this.pendingSync = const Value.absent(),
     this.syncedAt = const Value.absent(),
@@ -10350,6 +10391,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
     Expression<String>? sessionId,
     Expression<int>? minReps,
     Expression<int>? workoutsThreshold,
+    Expression<bool>? deleted,
     Expression<int>? version,
     Expression<bool>? pendingSync,
     Expression<DateTime>? syncedAt,
@@ -10361,6 +10403,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
       if (sessionId != null) 'session_id': sessionId,
       if (minReps != null) 'min_reps': minReps,
       if (workoutsThreshold != null) 'workouts_threshold': workoutsThreshold,
+      if (deleted != null) 'deleted': deleted,
       if (version != null) 'version': version,
       if (pendingSync != null) 'pending_sync': pendingSync,
       if (syncedAt != null) 'synced_at': syncedAt,
@@ -10374,6 +10417,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
     Value<String>? sessionId,
     Value<int>? minReps,
     Value<int>? workoutsThreshold,
+    Value<bool>? deleted,
     Value<int>? version,
     Value<bool>? pendingSync,
     Value<DateTime?>? syncedAt,
@@ -10385,6 +10429,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
       sessionId: sessionId ?? this.sessionId,
       minReps: minReps ?? this.minReps,
       workoutsThreshold: workoutsThreshold ?? this.workoutsThreshold,
+      deleted: deleted ?? this.deleted,
       version: version ?? this.version,
       pendingSync: pendingSync ?? this.pendingSync,
       syncedAt: syncedAt ?? this.syncedAt,
@@ -10410,6 +10455,9 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
     if (workoutsThreshold.present) {
       map['workouts_threshold'] = Variable<int>(workoutsThreshold.value);
     }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
     }
@@ -10433,6 +10481,7 @@ class ExerciseLoadRulesCompanion extends UpdateCompanion<ExerciseLoadRule> {
           ..write('sessionId: $sessionId, ')
           ..write('minReps: $minReps, ')
           ..write('workoutsThreshold: $workoutsThreshold, ')
+          ..write('deleted: $deleted, ')
           ..write('version: $version, ')
           ..write('pendingSync: $pendingSync, ')
           ..write('syncedAt: $syncedAt, ')
@@ -15175,6 +15224,7 @@ typedef $$ExerciseLoadRulesTableCreateCompanionBuilder =
       Value<String> sessionId,
       Value<int> minReps,
       Value<int> workoutsThreshold,
+      Value<bool> deleted,
       Value<int> version,
       Value<bool> pendingSync,
       Value<DateTime?> syncedAt,
@@ -15187,6 +15237,7 @@ typedef $$ExerciseLoadRulesTableUpdateCompanionBuilder =
       Value<String> sessionId,
       Value<int> minReps,
       Value<int> workoutsThreshold,
+      Value<bool> deleted,
       Value<int> version,
       Value<bool> pendingSync,
       Value<DateTime?> syncedAt,
@@ -15224,6 +15275,11 @@ class $$ExerciseLoadRulesTableFilterComposer
 
   ColumnFilters<int> get workoutsThreshold => $composableBuilder(
     column: $table.workoutsThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15277,6 +15333,11 @@ class $$ExerciseLoadRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get version => $composableBuilder(
     column: $table.version,
     builder: (column) => ColumnOrderings(column),
@@ -15320,6 +15381,9 @@ class $$ExerciseLoadRulesTableAnnotationComposer
     column: $table.workoutsThreshold,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
 
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
@@ -15378,6 +15442,7 @@ class $$ExerciseLoadRulesTableTableManager
                 Value<String> sessionId = const Value.absent(),
                 Value<int> minReps = const Value.absent(),
                 Value<int> workoutsThreshold = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
                 Value<DateTime?> syncedAt = const Value.absent(),
@@ -15388,6 +15453,7 @@ class $$ExerciseLoadRulesTableTableManager
                 sessionId: sessionId,
                 minReps: minReps,
                 workoutsThreshold: workoutsThreshold,
+                deleted: deleted,
                 version: version,
                 pendingSync: pendingSync,
                 syncedAt: syncedAt,
@@ -15400,6 +15466,7 @@ class $$ExerciseLoadRulesTableTableManager
                 Value<String> sessionId = const Value.absent(),
                 Value<int> minReps = const Value.absent(),
                 Value<int> workoutsThreshold = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
                 Value<DateTime?> syncedAt = const Value.absent(),
@@ -15410,6 +15477,7 @@ class $$ExerciseLoadRulesTableTableManager
                 sessionId: sessionId,
                 minReps: minReps,
                 workoutsThreshold: workoutsThreshold,
+                deleted: deleted,
                 version: version,
                 pendingSync: pendingSync,
                 syncedAt: syncedAt,

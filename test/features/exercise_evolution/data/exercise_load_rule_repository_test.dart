@@ -52,6 +52,24 @@ void main() {
     expect(await repo.find(sessionId: 's', exerciseId: 'ex'), isNull);
   });
 
+  test('delete grava tombstone com version incrementada para o sync', () async {
+    await repo.save(rule());
+    await repo.delete(sessionId: 's', exerciseId: 'ex');
+    final rows = await database.select(database.exerciseLoadRules).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.deleted, isTrue);
+    expect(rows.single.version, 2);
+    expect(rows.single.pendingSync, isTrue);
+  });
+
+  test('salvar de novo depois de voltar à automática reativa a regra', () async {
+    await repo.save(rule(minReps: 12));
+    await repo.delete(sessionId: 's', exerciseId: 'ex');
+    await repo.save(rule(minReps: 14));
+    final found = await repo.find(sessionId: 's', exerciseId: 'ex');
+    expect(found?.minReps, 14);
+  });
+
   test('regras de outro usuário não aparecem', () async {
     await repo.save(rule());
     final other = ExerciseLoadRuleRepository(database: database, userId: 'u2');

@@ -38,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +75,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 10) {
             // Additive only: production DB keeps all existing rows.
             await m.createTable(exerciseLoadRules);
+          }
+          if (from == 10) {
+            // Só quem veio da v10 já tem a tabela sem `deleted`. Quem vem de
+            // v9 ou antes cria a tabela com a forma atual (passo acima).
+            await m.addColumn(exerciseLoadRules, exerciseLoadRules.deleted);
           }
           if (from < 7) {
             await m.createTable(workoutDrafts);
