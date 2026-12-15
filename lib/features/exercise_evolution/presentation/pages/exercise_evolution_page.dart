@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_evolution_provider.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_load_guidance_provider.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_load_rule_provider.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_card.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_chip.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_rule_sheet.dart';
 
 class ExerciseEvolutionPage extends ConsumerWidget {
   const ExerciseEvolutionPage({super.key});
@@ -307,11 +309,19 @@ class _LoadGuidanceSlot extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final guidance = ref
-        .watch(exerciseLoadGuidanceProvider((sessionId, exerciseId)))
-        .value;
+    final key = (sessionId, exerciseId);
+    final guidance = ref.watch(exerciseLoadGuidanceProvider(key)).value;
+    final rule = ref.watch(exerciseLoadRuleProvider(key)).value;
     if (guidance == null) return const SizedBox.shrink();
-    return LoadGuidanceCard(guidance: guidance);
+    return LoadGuidanceCard(
+      guidance: guidance,
+      onConfigure: () => showLoadRuleSheet(
+        context,
+        sessionId: sessionId,
+        exerciseId: exerciseId,
+        current: rule,
+      ),
+    );
   }
 }
 

@@ -5,9 +5,12 @@ import 'package:iron_log/features/exercise_evolution/domain/load_guidance.dart';
 /// Card da tela de gráfico: carga de referência, motivo e regra ativa
 /// (feature 018, US1 e US2). Não é prescrição.
 class LoadGuidanceCard extends StatelessWidget {
-  const LoadGuidanceCard({super.key, required this.guidance});
+  const LoadGuidanceCard({super.key, required this.guidance, this.onConfigure});
 
   final LoadGuidance guidance;
+
+  /// Abre a regra personalizada. Quando `null`, o botão não aparece.
+  final VoidCallback? onConfigure;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,14 @@ class LoadGuidanceCard extends StatelessWidget {
               'Isso é só um palpite do app, não uma prescrição.',
               style: theme.textTheme.bodySmall,
             ),
+            if (onConfigure != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: onConfigure,
+                  child: const Text('Configurar regra'),
+                ),
+              ),
           ],
         ),
       ),
