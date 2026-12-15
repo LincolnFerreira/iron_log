@@ -25,6 +25,7 @@ class SeriesInputRow extends StatefulWidget {
   /// True quando a linha é um mini-set filho de um cluster.
   final bool isClusterMiniSet;
   final bool showDoneColumn;
+  final bool focused;
 
   const SeriesInputRow({
     super.key,
@@ -44,6 +45,7 @@ class SeriesInputRow extends StatefulWidget {
     this.visualStyle = SeriesVisualStyle.standard,
     this.isClusterMiniSet = false,
     this.showDoneColumn = true,
+    this.focused = false,
   });
 
   @override
@@ -472,10 +474,17 @@ class _SeriesInputRowState extends State<SeriesInputRow> {
         ? ExerciseCardStyles.compactRowPaddingV
         : ExerciseCardStyles.rowPaddingV;
 
+    final focused = widget.focused;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: rowPadding),
+      padding: EdgeInsets.symmetric(vertical: rowPadding, horizontal: focused ? 8 : 0),
       decoration: BoxDecoration(
-        border: widget.isFirstRow
+        color: focused
+            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
+            : null,
+        borderRadius: focused ? BorderRadius.circular(8) : null,
+        border: focused
+            ? Border.all(color: Theme.of(context).colorScheme.primary, width: 1.5)
+            : widget.isFirstRow
             ? null
             : Border(
                 top: BorderSide(

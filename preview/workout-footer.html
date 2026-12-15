@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tela de treino — prévia do rodapé</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --text: #09122e;
+      --muted: #4d5b7c;
+      --line: #d3d9e0;
+      --primary: #2e5bff;
+      --primary-soft: #e6edff;
+      --chip: #f5f7fa;
+      --ok: #06c270;
+      --radius: 12px;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #d7dde6;
+      font-family: var(--font);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 24px 16px 40px;
+    }
+
+    .note {
+      width: 390px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #2d3a5c;
+    }
+
+    /* Moldura no tamanho lógico de um celular (390 × 844). 1px = 1dp. */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(9, 18, 46, 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      height: 64px;
+      padding: 4px 4px 8px;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border-bottom: 1px solid rgba(211, 217, 224, 0.7);
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 22px;
+      border-radius: 24px;
+    }
+    .header-mid {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--muted);
+    }
+
+    .scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 8px 16px 12px;
+    }
+    .gym {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 12px;
+      margin: 0 0 8px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .name {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .set {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 28px;
+      gap: 8px;
+      align-items: center;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .set strong { color: var(--text); font-weight: 600; }
+    .set.focus {
+      background: var(--primary-soft);
+      outline: 1.5px solid var(--primary);
+      color: var(--text);
+    }
+    .set.done { color: var(--ok); }
+    .set.done strong { color: var(--ok); }
+
+    .footer {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 8px 16px 16px;
+    }
+    .handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--line);
+      margin: 0 auto 8px;
+    }
+    .context {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+      margin-bottom: 8px;
+    }
+    .context span { font-weight: 500; color: var(--muted); }
+    .row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .step {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      color: var(--text);
+      font-size: 22px;
+    }
+    .choice {
+      flex: 2;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .choice.main { flex: 3; }
+    .choice.on {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .kg {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 18px;
+    }
+    .choice.main .kg { font-size: 16px; }
+    .lbl {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 14px;
+    }
+    .choice.on .kg,
+    .choice.on .lbl { color: var(--primary); }
+    .will {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .will b { color: var(--text); font-weight: 600; }
+    .register {
+      margin-top: 8px;
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .register:disabled { opacity: 0.4; }
+    .finish {
+      margin-top: 8px;
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 210px;
+      background: #1b243d;
+      color: white;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 18px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 180ms ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+  <p class="note">
+    Prévia em 390×844, 1px = 1dp. Toque num chip só escolhe. “Registrar série” grava e avança. A 2ª série do supino começa marcada no card.
+  </p>
+  <div class="phone">
+    <header class="header">
+      <button class="icon-btn" aria-label="Voltar">←</button>
+      <div class="header-mid">
+        <div class="header-title">Treino A — Peito</div>
+        <div class="header-sub">4 exercícios · 00:12</div>
+      </div>
+      <button class="icon-btn" aria-label="Mais">⋮</button>
+    </header>
+
+    <div class="scroll">
+      <div class="gym">Academia Central</div>
+
+      <article class="card">
+        <div class="card-top">
+          <div class="name">Supino reto</div>
+          <span class="tag">Peito</span>
+        </div>
+        <div class="set done"><span>1</span><strong>80 kg</strong><strong>8</strong><span>✓</span></div>
+        <div class="set focus" id="set-2"><span>2</span><strong>—</strong><strong>8</strong><span></span></div>
+        <div class="set" id="set-3"><span>3</span><strong>—</strong><strong>8</strong><span></span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <div class="name">Supino inclinado</div>
+          <span class="tag">Peito</span>
+        </div>
+        <div class="set"><span>1</span><strong>—</strong><strong>10</strong><span></span></div>
+        <div class="set"><span>2</span><strong>—</strong><strong>10</strong><span></span></div>
+      </article>
+    </div>
+
+    <footer class="footer">
+      <div class="handle" aria-hidden="true"></div>
+      <div class="context" id="context">Supino reto <span>· 2ª série</span></div>
+      <div class="row">
+        <button class="step" id="minus" aria-label="Diminuir 1,25 kg">−</button>
+        <button class="choice" data-delta="-2.5" data-label="−2,5">
+          <div class="kg" data-kg></div>
+          <div class="lbl">−2,5</div>
+        </button>
+        <button class="choice main on" data-delta="0" data-label="Atual">
+          <div class="kg" data-kg></div>
+          <div class="lbl">Atual</div>
+        </button>
+        <button class="choice" data-delta="2.5" data-label="+2,5">
+          <div class="kg" data-kg></div>
+          <div class="lbl">+2,5</div>
+        </button>
+        <button class="step" id="plus" aria-label="Aumentar 1,25 kg">+</button>
+      </div>
+      <p class="will" id="will"></p>
+      <button class="register" id="register">Registrar série</button>
+      <button class="finish">Finalizar treino</button>
+    </footer>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const base = 80;
+    const reps = 8;
+    let selected = base;
+    const choices = [...document.querySelectorAll(".choice")];
+    const will = document.getElementById("will");
+    const toast = document.getElementById("toast");
+
+    function fmt(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+    }
+
+    function paint() {
+      choices.forEach((btn) => {
+        const value = Math.max(0, selected + Number(btn.dataset.delta));
+        btn.querySelector("[data-kg]").textContent = fmt(value) + " kg";
+        btn.classList.toggle("on", Number(btn.dataset.delta) === 0);
+      });
+      will.innerHTML = "Vai registrar <b>" + fmt(selected) + " kg × " + reps + "</b>";
+    }
+
+    choices.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selected = Math.max(0, selected + Number(btn.dataset.delta));
+        paint();
+      });
+    });
+    document.getElementById("minus").onclick = () => {
+      selected = Math.max(0, selected - 1.25);
+      paint();
+    };
+    document.getElementById("plus").onclick = () => {
+      selected += 1.25;
+      paint();
+    };
+
+    document.getElementById("register").onclick = () => {
+      const row = document.getElementById("set-2");
+      row.classList.remove("focus");
+      row.classList.add("done");
+      row.innerHTML = "<span>2</span><strong>" + fmt(selected) + " kg</strong><strong>" + reps + "</strong><span>✓</span>";
+      document.getElementById("set-3").classList.add("focus");
+      document.getElementById("context").innerHTML = "Supino reto <span>· 3ª série</span>";
+      toast.textContent = "Série 2 registrada. Agora a 3ª.";
+      toast.classList.add("show");
+      document.getElementById("register").disabled = true;
+    };
+
+    paint();
+  </script>
+</body>
+</html>

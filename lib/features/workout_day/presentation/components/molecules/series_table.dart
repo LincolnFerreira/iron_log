@@ -28,6 +28,7 @@ class SeriesTable extends StatefulWidget {
   final bool clusterTerminatedEarly;
   final VoidCallback? onTerminateCluster;
   final bool showDoneColumn;
+  final int? focusedFlatIndex;
 
   const SeriesTable({
     super.key,
@@ -49,6 +50,7 @@ class SeriesTable extends StatefulWidget {
     this.clusterTerminatedEarly = false,
     this.onTerminateCluster,
     this.showDoneColumn = true,
+    this.focusedFlatIndex,
   });
 
   @override
@@ -279,6 +281,7 @@ class _SeriesTableState extends State<SeriesTable> {
                 visualStyle: widget.visualStyle,
                 isClusterMiniSet: widget.hideTypeForCluster,
                 showDoneColumn: widget.showDoneColumn,
+                focused: widget.focusedFlatIndex == widget.seriesKeyOffset + index,
               );
 
               return [row];

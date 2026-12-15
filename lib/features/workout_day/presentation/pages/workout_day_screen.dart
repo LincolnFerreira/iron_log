@@ -480,6 +480,10 @@ class _WorkoutDayScreenState extends ConsumerState<WorkoutDayScreen> {
                 },
                 onMorePressed: openReorderSheet,
                 existingDuration: ref.watch(workoutOriginalDurationProvider),
+                inlineDetail: ref.watch(workoutScreenModeProvider) ==
+                        WorkoutScreenMode.template
+                    ? null
+                    : const GymContextChip(),
               ),
               loading: () => WorkoutDayHeader(
                 title: widget.subtitle ?? 'Exercícios do Dia',
@@ -491,6 +495,10 @@ class _WorkoutDayScreenState extends ConsumerState<WorkoutDayScreen> {
                 },
                 onMorePressed: openReorderSheet,
                 existingDuration: ref.watch(workoutOriginalDurationProvider),
+                inlineDetail: ref.watch(workoutScreenModeProvider) ==
+                        WorkoutScreenMode.template
+                    ? null
+                    : const GymContextChip(),
               ),
               error: (_, _) => WorkoutDayHeader(
                 title: widget.subtitle ?? 'Exercícios do Dia',
@@ -502,18 +510,18 @@ class _WorkoutDayScreenState extends ConsumerState<WorkoutDayScreen> {
                 },
                 onMorePressed: openReorderSheet,
                 existingDuration: ref.watch(workoutOriginalDurationProvider),
+                inlineDetail: ref.watch(workoutScreenModeProvider) ==
+                        WorkoutScreenMode.template
+                    ? null
+                    : const GymContextChip(),
               ),
             ),
-            const SizedBox(height: 24),
             // Content
             Expanded(
               child: exercisesAsync.when(
                 skipLoadingOnRefresh: false,
                 data: (exercises) => Column(
                   children: [
-                    if (ref.watch(workoutScreenModeProvider) !=
-                        WorkoutScreenMode.template)
-                      const GymContextChip(),
                     if (ref.watch(workoutScreenModeProvider) !=
                         WorkoutScreenMode.template)
                       const LoadIdeaNoticeBanner(),

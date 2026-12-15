@@ -20,6 +20,7 @@ class TechniqueBlockCard extends StatelessWidget {
   final ValueChanged<List<SeriesEntry>> onEntriesChanged;
   final void Function(int globalIndex, bool done)? onToggleDone;
   final ValueChanged<int>? onSeriesRowInteract;
+  final int? focusedFlatIndex;
   final bool showDoneColumn;
   final VoidCallback? onAddDrop;
   final VoidCallback? onAddCluster;
@@ -44,6 +45,7 @@ class TechniqueBlockCard extends StatelessWidget {
     required this.onEntriesChanged,
     this.onToggleDone,
     this.onSeriesRowInteract,
+    this.focusedFlatIndex,
     this.showDoneColumn = true,
     this.onAddDrop,
     this.onAddCluster,
@@ -91,6 +93,7 @@ class TechniqueBlockCard extends StatelessWidget {
       onSeriesRowInteract: (localIndex) {
         onSeriesRowInteract?.call(globalSeriesOffset + localIndex);
       },
+      focusedFlatIndex: focusedFlatIndex,
     );
   }
 

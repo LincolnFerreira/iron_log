@@ -64,9 +64,6 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
   bool _weightInitialized = false;
   String? _lastFooterExerciseId;
 
-  /// Quando true, a faixa de chips + texto de ajuda (e o aviso de bloqueio) ficam ocultos.
-  late bool _suggestionsMinimized;
-
   /// 013: nível de colapso do rodapé — estado local de apresentação (efêmero).
   /// `true` = modo peek (handle + linha compacta + CTAs; assistente oculto).
   bool _peek = false;
@@ -86,8 +83,6 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
   @override
   void initState() {
     super.initState();
-    // Treino já "iniciado" (ao vivo após play, ou retroativo/edição): abre sugestões.
-    _suggestionsMinimized = !widget.workoutStarted;
   }
 
   WorkoutExercise? _footerExercise(
@@ -209,14 +204,8 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
   void didUpdateWidget(FooterActions oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.workoutStarted && !oldWidget.workoutStarted) {
-      // Regra atual: assistente abre ao iniciar. 013 (FR-07): e o painel
-      // sai do peek — a expansão automática prevalece sobre o colapso.
-      setState(() {
-        _suggestionsMinimized = false;
-        _peek = false;
-      });
-    } else if (!widget.workoutStarted && oldWidget.workoutStarted) {
-      setState(() => _suggestionsMinimized = true);
+      // Ao iniciar, o rodapé abre por completo para a pessoa ver a sugestão.
+      setState(() => _peek = false);
     }
   }
 
@@ -233,7 +222,6 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     if (ex != null && ex.id != _lastFooterExerciseId) {
       _lastFooterExerciseId = ex.id;
       _weightInitialized = false;
-      _suggestionsMinimized = !widget.workoutStarted;
       _lastSyncedEntrySignature = null;
       _pendingSyncSignature = null;
     }
@@ -307,7 +295,8 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
             ],
           ),
         ),
-        if (ex != null) _buildWeightAssistant(theme, isDark, ex, idx),
+        if (ex != null && widget.workoutStarted)
+          _buildWeightAssistant(theme, isDark, ex, idx),
         _buildActions(theme, isDark),
       ],
     );
@@ -434,8 +423,7 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
           Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.25,
               height: 1.2,
               color: isDark ? Colors.white : AppColors.gray90,
@@ -465,7 +453,6 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     WorkoutExercise exercise,
     int seriesIdx,
   ) {
-    final assistantEnabled = widget.workoutStarted;
     final allDone = _allSeriesDoneFor(exercise);
     final primary = theme.colorScheme.primary;
 
@@ -526,19 +513,15 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     final leftW = (center - 2.5).clamp(0.0, double.infinity);
     final rightW = center + 2.5;
 
-    final leftLabel = hasAi ? 'Seguro' : '-2.5';
-    final midLabel = hasAi ? 'Ideal' : (center > 0 ? 'Atual' : 'Peso');
-    final rightLabel = hasAi ? 'Progredir' : '+2.5';
-
     final serieHuman = allDone
         ? 'Concluído'
         : '${_serieOrdinal(seriesIdx + 1)} série';
-
     final muted = isDark ? AppColors.gray50 : AppColors.gray60;
+    final headerLine = '${exercise.name.toTitleCase()} • $serieHuman';
 
     if (allDone) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(16, assistantEnabled ? 4 : 2, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
         child: Text(
           '${exercise.name.toTitleCase()} • todas as séries deste exercício estão concluídas.',
           style: theme.textTheme.bodySmall?.copyWith(
@@ -550,185 +533,105 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
       );
     }
 
-    final headerLine = '${exercise.name.toTitleCase()} • $serieHuman';
-    final weightSummary = _fmtWeightKg(center);
+    final repsText = _selectedReps > 0 ? '$_selectedReps' : '—';
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        assistantEnabled ? 6 : 4,
-        16,
-        _suggestionsMinimized ? 8 : 12,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(
+            headerLine,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              height: 1.25,
+              color: isDark ? Colors.white : AppColors.gray90,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              _microBtn(
+                icon: Icons.remove,
+                onTap: () {
+                  setState(() {
+                    _selectedWeight = (_selectedWeight - 1.25).clamp(
+                      0.0,
+                      double.infinity,
+                    );
+                  });
+                },
+                isDark: isDark,
+              ),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  headerLine,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    height: 1.25,
-                    color: isDark ? Colors.white : AppColors.gray90,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                flex: 2,
+                child: _wChip(
+                  weight: leftW,
+                  unit: exercise.weightUnit.label,
+                  sublabel: '−2,5',
+                  isMain: false,
+                  isDark: isDark,
+                  primary: primary,
+                  onTap: () => setState(() => _selectedWeight = leftW),
                 ),
               ),
-              if (_suggestionsMinimized) ...[
-                const SizedBox(width: 8),
-                Text(
-                  weightSummary,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: primary,
-                  ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: _wChip(
+                  weight: center,
+                  unit: exercise.weightUnit.label,
+                  sublabel: 'Atual',
+                  isMain: true,
+                  isDark: isDark,
+                  primary: primary,
+                  onTap: () {},
                 ),
-              ],
-              IconButton(
-                tooltip: _suggestionsMinimized
-                    ? 'Mostrar sugestões de carga'
-                    : 'Ocultar sugestões de carga',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                padding: EdgeInsets.zero,
-                onPressed: () {
-                  setState(
-                    () => _suggestionsMinimized = !_suggestionsMinimized,
-                  );
-                },
-                icon: Icon(
-                  _suggestionsMinimized ? Icons.expand_more : Icons.expand_less,
-                  color: isDark ? AppColors.gray50 : AppColors.gray60,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: _wChip(
+                  weight: rightW,
+                  unit: exercise.weightUnit.label,
+                  sublabel: '+2,5',
+                  isMain: false,
+                  isDark: isDark,
+                  primary: primary,
+                  onTap: () => setState(() => _selectedWeight = rightW),
                 ),
+              ),
+              const SizedBox(width: 8),
+              _microBtn(
+                icon: Icons.add,
+                onTap: () => setState(() => _selectedWeight += 1.25),
+                isDark: isDark,
               ),
             ],
           ),
-          if (!assistantEnabled && !_suggestionsMinimized) ...[
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.lock_outline,
-                  size: 16,
-                  color: muted,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Inicie o treino para ativar sugestões de carga e registrar pesos nas séries.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 12,
-                      height: 1.35,
-                      color: muted,
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 8),
+          Text(
+            'Vai registrar ${_fmtWeight(center, exercise.weightUnit.label)} × $repsText',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              height: 1.3,
+              color: muted,
             ),
-          ],
-          if (!_suggestionsMinimized) ...[
-            const SizedBox(height: 10),
-            IgnorePointer(
-              ignoring: !assistantEnabled,
-              child: Opacity(
-                opacity: assistantEnabled ? 1.0 : 0.5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        _microBtn(
-                          icon: Icons.remove,
-                          decrement: true,
-                          onTap: () {
-                            setState(() {
-                              _selectedWeight = (_selectedWeight - 1.25).clamp(
-                                0.0,
-                                double.infinity,
-                              );
-                            });
-                          },
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 2,
-                          child: _wChip(
-                            weight: leftW,
-                            sublabel: leftLabel,
-                            isMain: false,
-                            isDark: isDark,
-                            primary: primary,
-                            onTap: () => _confirmWeightChip(
-                              leftW,
-                              exercise,
-                              seriesIdx,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 3,
-                          child: _wChip(
-                            weight: center,
-                            sublabel: midLabel,
-                            isMain: true,
-                            isDark: isDark,
-                            primary: primary,
-                            onTap: () => _confirmWeightChip(
-                              center,
-                              exercise,
-                              seriesIdx,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 2,
-                          child: _wChip(
-                            weight: rightW,
-                            sublabel: rightLabel,
-                            isMain: false,
-                            isDark: isDark,
-                            primary: primary,
-                            onTap: () => _confirmWeightChip(
-                              rightW,
-                              exercise,
-                              seriesIdx,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _microBtn(
-                          icon: Icons.add,
-                          decrement: false,
-                          onTap: () {
-                            setState(() => _selectedWeight += 1.25);
-                          },
-                          isDark: isDark,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Escolha entre carga segura, ideal ou progressão. Use − / + para micro ajustes rápidos.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12,
-                        height: 1.35,
-                        color: muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 48,
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => _confirmWeightChip(center, exercise, seriesIdx),
+              child: const Text('Registrar série'),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -914,27 +817,27 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     required IconData icon,
     required VoidCallback onTap,
     required bool isDark,
-    required bool decrement,
   }) {
-    final accent = decrement ? AppColors.error : AppColors.success;
-    final bg = accent.withValues(alpha: isDark ? 0.32 : 0.16);
-    final border = accent.withValues(alpha: isDark ? 0.45 : 0.35);
-    final iconColor = isDark ? Colors.white : accent;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Ink(
-          width: 32,
-          height: 32,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: border),
+            color: isDark ? AppColors.dark40 : AppColors.gray10,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isDark ? AppColors.dark50 : AppColors.gray30,
+            ),
           ),
-          child: Icon(icon, size: 18, color: iconColor),
+          child: Icon(
+            icon,
+            size: 22,
+            color: isDark ? Colors.white : AppColors.gray90,
+          ),
         ),
       ),
     );
@@ -942,6 +845,7 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
 
   Widget _wChip({
     required double weight,
+    required String unit,
     required String sublabel,
     required bool isMain,
     required bool isDark,
@@ -971,7 +875,7 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _fmtWeightKg(weight),
+              _fmtWeight(weight, unit),
               style: TextStyle(
                 fontSize: isMain ? 15 : 14,
                 fontWeight: FontWeight.w800,
@@ -1298,8 +1202,8 @@ class _FooterActionsState extends ConsumerState<FooterActions> {
     );
   }
 
-  String _fmtWeightKg(double w) {
-    if (w % 1 == 0) return '${w.toInt()} kg';
-    return '${w.toStringAsFixed(1)} kg';
+  String _fmtWeight(double w, String unit) {
+    final text = w % 1 == 0 ? '${w.toInt()}' : w.toStringAsFixed(1);
+    return '$text $unit';
   }
 }

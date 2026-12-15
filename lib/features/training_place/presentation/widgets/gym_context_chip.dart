@@ -51,21 +51,16 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
   @override
   Widget build(BuildContext context) {
     if (_gyms.length < 2) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(
-          onPressed: _add,
-          child: Text(_gyms.length == 1 ? _gyms.first.name : 'Academia'),
-        ),
+      return _nameButton(
+        context,
+        label: _gyms.length == 1 ? _gyms.first.name : 'Academia',
+        onPressed: _add,
       );
     }
     final selected = _gyms.where((g) => g.id == _selectedId).firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
-        children: [
-          ActionChip(
-            label: Text(selected?.name ?? 'Academia'),
+    return _nameButton(
+            context,
+            label: selected?.name ?? 'Academia',
             onPressed: () async {
               final picked = await showModalBottomSheet<String>(
                 context: context,
@@ -95,8 +90,32 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
               await ref.read(trainingPlaceRepositoryProvider).touchGym(picked);
               await _load();
             },
-          ),
-        ],
+    );
+  }
+
+  Widget _nameButton(
+    BuildContext context, {
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      height: 1.1,
+      color: Theme.of(context).colorScheme.primary,
+    );
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        textStyle: style,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
       ),
     );
   }
