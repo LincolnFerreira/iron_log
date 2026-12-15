@@ -20,6 +20,6 @@ class WorkoutHistorySkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Skeleton(child: WorkoutHistorySkeletonCard());
+    return const WorkoutHistorySkeletonCard();
   }
 }

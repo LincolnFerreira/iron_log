@@ -16,6 +16,6 @@ class ExerciseSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Skeleton(child: ExerciseSkeletonCard());
+    return const ExerciseSkeletonCard();
   }
 }

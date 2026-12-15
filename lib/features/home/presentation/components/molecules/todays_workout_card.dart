@@ -32,7 +32,7 @@ class TodaysWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Skeleton(child: WorkoutSkeletonCard());
+      return const WorkoutSkeletonCard();
     }
 
     if (todaysRoutine == null || todaysSession == null) {

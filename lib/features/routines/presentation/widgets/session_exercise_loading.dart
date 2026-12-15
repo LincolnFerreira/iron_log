@@ -82,7 +82,7 @@ class ExerciseListLoadingSkeleton extends StatelessWidget {
         ...List.generate(itemCount, (index) {
           return Padding(
             padding: EdgeInsets.only(bottom: index == itemCount - 1 ? 0 : 12),
-            child: const Skeleton(child: _ExerciseCardSkeleton()),
+            child: const _ExerciseCardSkeleton(),
           );
         }),
       ],
