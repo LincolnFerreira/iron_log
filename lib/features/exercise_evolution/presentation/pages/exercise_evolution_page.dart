@@ -567,7 +567,7 @@ class _SessionSkeleton extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => const Skeleton(child: ListSkeletonCard()),
+      itemBuilder: (_, _) => const ListSkeletonCard(),
     );
   }
 }

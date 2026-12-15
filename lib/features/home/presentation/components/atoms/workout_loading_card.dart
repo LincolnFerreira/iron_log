@@ -89,7 +89,8 @@ class ListSkeletonCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
+        child: Skeleton(
+          child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
@@ -145,6 +146,7 @@ class ListSkeletonCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

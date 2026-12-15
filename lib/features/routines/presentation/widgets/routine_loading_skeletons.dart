@@ -10,7 +10,7 @@ class RoutinesListSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: 5,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, _) => const Skeleton(child: _RoutineCardSkeleton()),
+      itemBuilder: (_, _) => const _RoutineCardSkeleton(),
     );
   }
 }
@@ -60,7 +60,7 @@ class SessionsListSkeleton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: 4,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, _) => const Skeleton(child: _SessionCardSkeleton()),
+            itemBuilder: (_, _) => const _SessionCardSkeleton(),
           ),
         ),
       ],
