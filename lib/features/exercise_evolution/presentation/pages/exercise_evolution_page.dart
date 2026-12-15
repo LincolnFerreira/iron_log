@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iron_log/features/exercise_evolution/domain/exercise_evolution.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_evolution_provider.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/providers/exercise_load_guidance_provider.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_card.dart';
+import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_chip.dart';
 
 class ExerciseEvolutionPage extends ConsumerWidget {
   const ExerciseEvolutionPage({super.key});
@@ -98,6 +101,10 @@ class ExerciseEvolutionExercisesPage extends ConsumerWidget {
                           return _EvolutionTile(
                             title: exercise.name,
                             subtitle: _exerciseSubtitle(exercise),
+                            badge: _LoadGuidanceBadge(
+                              sessionId: sessionId,
+                              exerciseId: exercise.id,
+                            ),
                             onTap: () => context.push(
                               '/history/evolution/${Uri.encodeComponent(sessionId)}/${Uri.encodeComponent(exercise.id)}',
                             ),
@@ -180,6 +187,11 @@ class _ExerciseEvolutionChartPageState
               const SizedBox(height: 16),
               _Summary(series: track.series),
               const SizedBox(height: 16),
+              _LoadGuidanceSlot(
+                sessionId: widget.sessionId,
+                exerciseId: widget.exerciseId,
+              ),
+              const SizedBox(height: 16),
               if (track.series.points.length >= 2)
                 _EvolutionChart(series: track.series),
               const SizedBox(height: 16),
@@ -240,11 +252,13 @@ class _EvolutionTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.badge,
   });
 
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -254,10 +268,50 @@ class _EvolutionTile extends StatelessWidget {
         minTileHeight: 56,
         title: Text(title),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (badge != null) ...[badge!, const SizedBox(width: 8)],
+            const Icon(Icons.chevron_right),
+          ],
+        ),
         onTap: onTap,
       ),
     );
+  }
+}
+
+/// Chip de sugestão na lista de exercícios. Sem histórico, não ocupa espaço.
+class _LoadGuidanceBadge extends ConsumerWidget {
+  const _LoadGuidanceBadge({required this.sessionId, required this.exerciseId});
+
+  final String sessionId;
+  final String exerciseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guidance = ref
+        .watch(exerciseLoadGuidanceProvider((sessionId, exerciseId)))
+        .value;
+    if (guidance == null) return const SizedBox.shrink();
+    return LoadGuidanceChip(guidance: guidance);
+  }
+}
+
+/// Card de sugestão na tela de gráfico, entre o resumo e o gráfico.
+class _LoadGuidanceSlot extends ConsumerWidget {
+  const _LoadGuidanceSlot({required this.sessionId, required this.exerciseId});
+
+  final String sessionId;
+  final String exerciseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guidance = ref
+        .watch(exerciseLoadGuidanceProvider((sessionId, exerciseId)))
+        .value;
+    if (guidance == null) return const SizedBox.shrink();
+    return LoadGuidanceCard(guidance: guidance);
   }
 }
 

@@ -117,3 +117,22 @@ double _stepFor(double weight) {
 }
 
 bool _sameLoad(double a, double b) => (a - b).abs() < loadGuidanceTolerance;
+
+/// Sugestão para um exercício de uma sessão, usando a forma de trabalho mais
+/// recente (mesma escolha de `loadIdeaForExercise`). `null` sem histórico.
+LoadGuidance? loadGuidanceForExercise(
+  List<EvolutionSet> sets,
+  String sessionId,
+  String exerciseId, {
+  CustomLoadRule? customRule,
+}) {
+  final tracks = evolutionTracks(sets, sessionId, exerciseId);
+  if (tracks.isEmpty) return null;
+  var latest = tracks.first;
+  for (final track in tracks) {
+    if (track.series.last.date.isAfter(latest.series.last.date)) {
+      latest = track;
+    }
+  }
+  return loadGuidance(latest.series.points, customRule: customRule);
+}
