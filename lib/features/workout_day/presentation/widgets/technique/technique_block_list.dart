@@ -31,6 +31,7 @@ class TechniqueBlockList extends StatelessWidget {
   final void Function(int globalIndex, bool done)? onToggleDone;
 
   final ValueChanged<int>? onSeriesRowInteract;
+  final int? focusedFlatIndex;
 
   final bool showDoneColumn;
 
@@ -51,6 +52,7 @@ class TechniqueBlockList extends StatelessWidget {
     this.onToggleDone,
 
     this.onSeriesRowInteract,
+    this.focusedFlatIndex,
 
     this.showDoneColumn = true,
 
@@ -524,6 +526,7 @@ class TechniqueBlockList extends StatelessWidget {
           onToggleDone: onToggleDone,
 
           onSeriesRowInteract: onSeriesRowInteract,
+          focusedFlatIndex: focusedFlatIndex,
 
           showDoneColumn: showDoneColumn,
 

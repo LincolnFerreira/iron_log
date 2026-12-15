@@ -51,21 +51,26 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
   @override
   Widget build(BuildContext context) {
     if (_gyms.length < 2) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(
-          onPressed: _add,
-          child: Text(_gyms.length == 1 ? _gyms.first.name : 'Academia'),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: _chip(
+            context,
+            label: _gyms.length == 1 ? _gyms.first.name : 'Academia',
+            onPressed: _add,
+          ),
         ),
       );
     }
     final selected = _gyms.where((g) => g.id == _selectedId).firstOrNull;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Row(
         children: [
-          ActionChip(
-            label: Text(selected?.name ?? 'Academia'),
+          _chip(
+            context,
+            label: selected?.name ?? 'Academia',
             onPressed: () async {
               final picked = await showModalBottomSheet<String>(
                 context: context,
@@ -98,6 +103,19 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _chip(
+    BuildContext context, {
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return ActionChip(
+      visualDensity: VisualDensity.compact,
+      labelStyle: Theme.of(context).textTheme.labelLarge,
+      label: Text(label),
+      onPressed: onPressed,
     );
   }
 }

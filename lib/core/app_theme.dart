@@ -25,6 +25,15 @@ class AppTheme {
         backgroundColor: AppColors.surfaceLight,
         foregroundColor: AppColors.textPrimaryLight,
         elevation: 0,
+        toolbarHeight: 56,
+        // Barra compacta: 17 semibold, como a navigation bar padrão do iOS
+        // e menor que o titleLarge (22) que o Material 3 usa por padrão.
+        titleTextStyle: TextStyle(
+          fontFamily: 'Barlow',
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimaryLight,
+        ),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -86,6 +95,13 @@ class AppTheme {
         backgroundColor: AppColors.surfaceDark,
         foregroundColor: AppColors.textPrimaryDark,
         elevation: 0,
+        toolbarHeight: 56,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Barlow',
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimaryDark,
+        ),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -172,7 +188,7 @@ class AppTheme {
         color: textColor,
       ),
       titleMedium: TextStyle(
-        fontSize: 18,
+        fontSize: 16,
         fontFamily: "Barlow",
         fontWeight: FontWeight.w500,
         color: textColor,

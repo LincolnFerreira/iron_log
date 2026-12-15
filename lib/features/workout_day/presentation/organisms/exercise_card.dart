@@ -472,6 +472,7 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
           //TODO: verificar no back-end pq aqui não está vindo o nome dos musculos e sim um id, pra isso vamos precisar verificar bem provavelmente talvez um log no back-end pra ver o que está passando aqui
           TechniqueBlockList(
             blocks: _blocks,
+            focusedFlatIndex: _focusedSeriesIndex(ref),
             weight: _weight,
             reps: _reps,
             weightUnit: _weightUnit,
@@ -540,6 +541,12 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
       ),
     ),
     );
+  }
+
+  int? _focusedSeriesIndex(WidgetRef ref) {
+    final focus = ref.watch(workoutFooterFocusProvider);
+    if (focus.exerciseId != widget.exercise.id) return null;
+    return focus.seriesIndex;
   }
 
   Widget _buildChipsRow(WidgetRef ref) {
@@ -725,9 +732,10 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                 Expanded(
                   child: Text(
                     'Editar ${widget.exercise.name.toTitleCase()}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -808,12 +816,11 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Observações',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
