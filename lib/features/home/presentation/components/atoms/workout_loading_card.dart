@@ -55,45 +55,93 @@ class WorkoutSkeletonCard extends StatelessWidget {
   const WorkoutSkeletonCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final baseColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1);
+  Widget build(BuildContext context) => const ListSkeletonCard();
+}
 
-    return Card(
+/// Flat list row used by Medicina Direta on the schedule and patient list.
+class ListSkeletonCard extends StatelessWidget {
+  const ListSkeletonCard({super.key});
+
+  static const blockLight = Color(0xFFE7EBF0);
+  static const blockDark = Color(0xFF2C3038);
+
+  static Color block(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? blockDark
+        : blockLight;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final blockColor = block(context);
+
+    return Material(
+      color: dark ? Theme.of(context).colorScheme.surface : Colors.white,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: dark ? const Color(0xFF3A3F4B) : Colors.grey,
+          width: 0.4,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: baseColor,
-                borderRadius: BorderRadius.circular(12),
+                color: blockColor,
+                shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 6),
                   Container(
-                    height: 16,
-                    width: double.infinity,
+                    height: 12,
+                    width: 160,
                     decoration: BoxDecoration(
-                      color: baseColor,
-                      borderRadius: BorderRadius.circular(4),
+                      color: blockColor,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    height: 14,
-                    width: 150,
+                    height: 10,
+                    width: 110,
                     decoration: BoxDecoration(
-                      color: baseColor,
-                      borderRadius: BorderRadius.circular(4),
+                      color: blockColor,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 10,
+                    width: 140,
+                    decoration: BoxDecoration(
+                      color: blockColor,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                 ],
+              ),
+            ),
+            Container(
+              height: 12,
+              width: 8,
+              margin: const EdgeInsets.only(top: 4),
+              decoration: BoxDecoration(
+                color: blockColor,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
           ],
@@ -136,7 +184,7 @@ class _SkeletonState extends State<Skeleton>
               end: Alignment(1 + _controller.value * 2, 0),
               colors: const [
                 Color(0xFFE7EBF0),
-                Color(0xFFF7F8FA),
+                Color(0xFFF4F6F8),
                 Color(0xFFE7EBF0),
               ],
               stops: const [0.1, 0.45, 0.8],

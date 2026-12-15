@@ -290,7 +290,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: 3,
                     itemBuilder: (context, index) => const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
+                      padding: EdgeInsets.only(bottom: 12),
                       child: ExerciseSkeleton(),
                     ),
                   ),
