@@ -40,7 +40,7 @@ class WorkoutDayHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         border: Border(
@@ -53,9 +53,6 @@ class WorkoutDayHeader extends ConsumerWidget {
       child: Row(
         children: [
           IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             onPressed: onBackPressed ?? () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_back),
           ),
@@ -69,8 +66,9 @@ class WorkoutDayHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    height: 1.1,
+                    height: 1.2,
                   ),
                 ),
                 if (subtitle != null || inlineDetail != null)
@@ -185,9 +183,6 @@ class WorkoutDayHeader extends ConsumerWidget {
           ),
           if (manualDate == null && showTimer) const WorkoutTimer(),
           IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             onPressed: onMorePressed ?? () {},
             icon: const Icon(Icons.more_vert),
           ),
