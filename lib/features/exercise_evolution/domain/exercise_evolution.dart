@@ -1,3 +1,5 @@
+import 'package:iron_log/features/exercise_evolution/domain/load_guidance.dart';
+
 /// Uma série já realizada, no formato que o seletor de evolução entende.
 class EvolutionSet {
   const EvolutionSet({
@@ -363,6 +365,7 @@ LoadIdeaHint? loadIdeaForExercise(
   String exerciseId, {
   List<EvolutionPoint> liveWork = const [],
   DateTime? now,
+  CustomLoadRule? customRule,
 }) {
   final tracks = evolutionTracks(sets, sessionId, exerciseId);
   if (tracks.isEmpty && liveWork.isEmpty) return null;
@@ -374,6 +377,7 @@ LoadIdeaHint? loadIdeaForExercise(
         unit: liveWork.first.weightUnit,
         today: liveWork,
       ),
+      customRule: customRule,
     );
   }
   EvolutionTrack latest = tracks.first;
@@ -389,6 +393,7 @@ LoadIdeaHint? loadIdeaForExercise(
       unit: latest.weightUnit,
       today: liveWork,
     ),
+    customRule: customRule,
   );
 }
 
@@ -427,47 +432,35 @@ List<EvolutionPoint> pointsIncludingToday(
   return next;
 }
 
-LoadIdeaHint? loadIdea(List<EvolutionPoint> points) {
-  if (points.length < 2) return null;
+/// Palpite do treino ao vivo. Usa a mesma regra de `loadGuidance`
+/// (automática, ou a personalizada quando vier). `ease` não é mais emitido.
+LoadIdeaHint? loadIdea(
+  List<EvolutionPoint> points, {
+  CustomLoadRule? customRule,
+}) {
+  final guidance = loadGuidance(points, customRule: customRule);
+  if (guidance.kind == LoadGuidanceKind.none || guidance.referenceLoad == null) {
+    return null;
+  }
   final last = points.last;
-  final previous = points[points.length - 2];
-  final window = points.length >= 3
-      ? points.sublist(points.length - 3)
-      : points;
-  final flat = window.every((point) => _sameLoad(point.weight, last.weight));
-  if (flat && last.reps - window.first.reps >= 3) {
-    final step = last.weight >= 40
-        ? 5.0
-        : last.weight >= 20
-        ? 2.5
-        : 1.0;
-    final next = last.weight + step;
+  final load = _loadText(guidance.referenceLoad!);
+  final unit = guidance.weightUnit;
+  if (guidance.kind == LoadGuidanceKind.raise) {
     return LoadIdeaHint(
       idea: LoadIdea.raise,
       label: 'Subir',
       detail:
-          'A carga ficou em ${_loadText(last.weight)} ${last.weightUnit} e as repetições foram de ${window.first.reps} para ${last.reps}. Ideia: testar perto de ${_loadText(next)} ${last.weightUnit} e ver se as repetições voltam perto de ${window.first.reps}.',
-    );
-  }
-  if (last.weight + 0.51 < previous.weight ||
-      (_sameLoad(last.weight, previous.weight) &&
-          last.reps + 2 <= previous.reps)) {
-    return LoadIdeaHint(
-      idea: LoadIdea.ease,
-      label: 'Segurar',
-      detail:
-          'A última vez ficou abaixo da anterior. Ideia: manter ou aliviar, sem forçar uma subida.',
+          'Ideia para o próximo treino: testar perto de $load $unit. '
+          'A última carga foi ${_loadText(last.weight)} $unit.',
     );
   }
   return LoadIdeaHint(
     idea: LoadIdea.hold,
     label: 'Manter',
     detail:
-        'Ainda não aparece folga clara para subir. Ideia: repetir a última carga.',
+        'Ainda não é hora de subir. Ideia: repetir ${_loadText(last.weight)} $unit.',
   );
 }
-
-bool _sameLoad(double a, double b) => (a - b).abs() < 0.51;
 
 String _loadText(double weight) {
   if (weight == weight.roundToDouble()) return weight.toStringAsFixed(0);

@@ -315,6 +315,7 @@ class _LoadGuidanceSlot extends ConsumerWidget {
     if (guidance == null) return const SizedBox.shrink();
     return LoadGuidanceCard(
       guidance: guidance,
+      rule: rule,
       onConfigure: () => showLoadRuleSheet(
         context,
         sessionId: sessionId,

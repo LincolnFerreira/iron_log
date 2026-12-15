@@ -22,6 +22,7 @@ class LoadGuidanceChip extends StatelessWidget {
       label: raise ? 'Subir carga' : 'Manter carga',
       excludeSemantics: true,
       child: Container(
+        key: const Key('e2e_load_guidance_chip'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),

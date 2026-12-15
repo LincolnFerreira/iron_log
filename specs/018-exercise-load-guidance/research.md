@@ -66,3 +66,9 @@
 
 1. **Duplicidade com 015**: unificar. A regra nova substitui o critério de `loadIdea` e é usada também no treino ao vivo (`loadIdeaForExercise`). Ajustes de cálculo passam a valer nos dois lugares.
 2. **Sincronização da regra personalizada**: criar o endpoint no backend (`iron_log_back_end`) nesta feature, com sincronização via `SyncManager`. A violação de Complexity Tracking deixa de existir.
+
+## 8. Call sites de loadIdea
+
+- `loadIdea` e `loadIdeaForExercise` em `lib/features/exercise_evolution/domain/exercise_evolution.dart`. Os dois agora delegam para `loadGuidance`.
+- `LoadIdeaMark` em `lib/features/exercise_evolution/presentation/widgets/load_idea_mark.dart` chama `loadIdeaForExercise` e passa a regra personalizada salva.
+- Testes em `test/features/exercise_evolution/exercise_evolution_test.dart`.

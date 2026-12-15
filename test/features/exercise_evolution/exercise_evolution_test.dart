@@ -193,7 +193,7 @@ void main() {
     expect(sessions.first.exerciseCount, 1);
   });
 
-  test('mesma carga e mais reps sugere subir', () {
+  test('três treinos na mesma carga ainda sugerem manter', () {
     final hint = loadIdea([
       EvolutionPoint(
         date: DateTime(2026, 11, 1),
@@ -215,8 +215,7 @@ void main() {
       ),
     ]);
 
-    expect(hint?.idea, LoadIdea.raise);
-    expect(hint?.detail, contains('95'));
+    expect(hint?.idea, LoadIdea.hold);
   });
 
   test('série marcada hoje entra no palpite', () {
@@ -243,10 +242,10 @@ void main() {
       ),
     );
 
-    expect(hint?.idea, LoadIdea.raise);
+    expect(hint?.idea, LoadIdea.hold);
   });
 
-  test('queda de carga sugere segurar', () {
+  test('queda de carga sugere manter, sem forçar subida', () {
     final hint = loadIdea([
       EvolutionPoint(
         date: DateTime(2026, 11, 1),
@@ -262,7 +261,7 @@ void main() {
       ),
     ]);
 
-    expect(hint?.idea, LoadIdea.ease);
+    expect(hint?.idea, LoadIdea.hold);
   });
 
   test('lista de exercícios é única e alfabética', () {

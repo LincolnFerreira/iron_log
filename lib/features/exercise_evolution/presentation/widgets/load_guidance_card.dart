@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:iron_log/core/app_colors.dart';
+import 'package:iron_log/features/exercise_evolution/domain/exercise_load_rule.dart';
 import 'package:iron_log/features/exercise_evolution/domain/load_guidance.dart';
 
 /// Card da tela de gráfico: carga de referência, motivo e regra ativa
 /// (feature 018, US1 e US2). Não é prescrição.
 class LoadGuidanceCard extends StatelessWidget {
-  const LoadGuidanceCard({super.key, required this.guidance, this.onConfigure});
+  const LoadGuidanceCard({
+    super.key,
+    required this.guidance,
+    this.rule,
+    this.onConfigure,
+  });
 
   final LoadGuidance guidance;
+
+  /// Regra salva, quando houver, para mostrar a meta no texto.
+  final ExerciseLoadRule? rule;
 
   /// Abre a regra personalizada. Quando `null`, o botão não aparece.
   final VoidCallback? onConfigure;
@@ -39,11 +48,15 @@ class LoadGuidanceCard extends StatelessWidget {
     final loadText = ref == null
         ? ''
         : '${_format(ref)} $unit';
-    final rule = guidance.ruleSource == LoadRuleSource.custom
+    final saved = rule;
+    final ruleText = guidance.ruleSource == LoadRuleSource.custom && saved != null
+        ? 'Regra personalizada: ${saved.minReps} reps em ${saved.workoutsThreshold} treinos'
+        : guidance.ruleSource == LoadRuleSource.custom
         ? 'Regra personalizada'
         : 'Regra automática';
 
     return Card(
+      key: const Key('e2e_load_guidance_card'),
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -67,7 +80,7 @@ class LoadGuidanceCard extends StatelessWidget {
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 2),
-            Text(rule, style: theme.textTheme.bodySmall),
+            Text(ruleText, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             Text(
               'Isso é só um palpite do app, não uma prescrição.',

@@ -24,8 +24,8 @@
 **Purpose**: confirmar o ponto de partida antes de mudar código
 
 - [X] T001 Confirmar que a branch `018-exercise-load-guidance` existe em ambos os repositórios (criar a partir da `main` se não existir)
-- [ ] T002 Rodar `flutter test test/features/exercise_evolution` e registrar a linha de base de testes passando em `specs/018-exercise-load-guidance/checklists/baseline.md`
-- [ ] T003 [P] Localizar todos os usos de `loadIdea` e `loadIdeaForExercise` com `rg "loadIdea" lib/` e listar em `specs/018-exercise-load-guidance/research.md` (seção 8, Call sites)
+- [X] T002 Rodar `flutter test test/features/exercise_evolution` e registrar a linha de base de testes passando em `specs/018-exercise-load-guidance/checklists/baseline.md`
+- [X] T003 [P] Localizar todos os usos de `loadIdea` e `loadIdeaForExercise` com `rg "loadIdea" lib/` e listar em `specs/018-exercise-load-guidance/research.md` (seção 8, Call sites)
 
 ---
 
@@ -37,16 +37,16 @@
 
 - [X] T004 Criar `lib/features/exercise_evolution/domain/load_guidance.dart` com `LoadGuidanceKind` (`raise`, `hold`, `none`), `LoadRuleSource` (`automatic`, `custom`) e a classe `LoadGuidance` (campos conforme data-model.md)
 - [X] T005 Implementar em `lib/features/exercise_evolution/domain/load_guidance.dart` a função `loadGuidance(points, rule)` com a regra automática (4 treinos desde a última subida, mínimo 2 pontos) e a tolerância de 0,5 kg
-- [ ] T006 Substituir o critério interno de `loadIdea` em `lib/features/exercise_evolution/domain/exercise_evolution.dart` para chamar `loadGuidance`, mantendo a assinatura pública usada por `loadIdeaForExercise`
-- [ ] T007 [P] Criar `lib/features/exercise_evolution/domain/exercise_load_rule.dart` com a entidade `ExerciseLoadRule` (`exerciseId`, `sessionId`, `minReps`, `workoutsThreshold`) e validação de limites (1..50 e 1..10)
-- [ ] T008 [P] Criar `lib/core/database/exercise_load_rules_table.dart` com a tabela Drift `exercise_load_rules` (chave `(exercise_id, session_id)`, `version`, `pending_sync`, `synced_at`)
-- [ ] T009 Registrar a tabela e migrar o schema de v4 para v5 em `lib/core/database/app_database.dart`, e rodar `dart run build_runner build --delete-conflicting-outputs`
-- [ ] T010 [P] Criar `iron_log_back_end/prisma/schema.prisma` com o model `ExerciseLoadRule` (`userId`, `exerciseId`, `sessionId`, `minReps`, `workoutsThreshold`, `version`, `updatedAt`) e gerar a migration com `npx prisma migrate dev --name exercise_load_rule`
-- [ ] T011 Criar `lib/features/exercise_evolution/data/datasources/exercise_load_rule_local_datasource.dart` com leitura e escrita via Drift (transação de uma linha, `version + 1`, `pending_sync = true`)
-- [ ] T012 Criar `lib/features/exercise_evolution/data/repositories/exercise_load_rule_repository_impl.dart` e o provider abstrato de repositório que falha se não for sobrescrito, com override em `main.dart` (padrão `*ProvidersOverrides`)
-- [ ] T013 [P] Adicionar o endpoint da regra em `lib/core/api/api_endpoints.dart` (sem duplicar entradas existentes)
-- [ ] T014 Registrar a regra no `SyncManager` em `lib/core/sync/sync_manager.dart` para envio de `pending_sync` ao backend
-- [ ] T015 [P] Criar o módulo `iron_log_back_end/src/exercise-load-rule/` com controller, service e DTOs (`GET` e `PUT` por `exerciseId` e `sessionId`, autenticados pelo usuário do token)
+- [X] T006 Substituir o critério interno de `loadIdea` em `lib/features/exercise_evolution/domain/exercise_evolution.dart` para chamar `loadGuidance`, mantendo a assinatura pública usada por `loadIdeaForExercise`
+- [X] T007 [P] Criar `lib/features/exercise_evolution/domain/exercise_load_rule.dart` com a entidade `ExerciseLoadRule` (`exerciseId`, `sessionId`, `minReps`, `workoutsThreshold`) e validação de limites (1..50 e 1..10)
+- [X] T008 [P] Criar `lib/core/database/exercise_load_rules_table.dart` com a tabela Drift `exercise_load_rules` (chave `(exercise_id, session_id)`, `version`, `pending_sync`, `synced_at`)
+- [X] T009 Registrar a tabela e migrar o schema de v4 para v5 em `lib/core/database/app_database.dart`, e rodar `dart run build_runner build --delete-conflicting-outputs`
+- [X] T010 [P] Criar `iron_log_back_end/prisma/schema.prisma` com o model `ExerciseLoadRule` (`userId`, `exerciseId`, `sessionId`, `minReps`, `workoutsThreshold`, `version`, `updatedAt`) e gerar a migration com `npx prisma migrate dev --name exercise_load_rule`
+- [X] T011 Criar `lib/features/exercise_evolution/data/datasources/exercise_load_rule_local_datasource.dart` com leitura e escrita via Drift (transação de uma linha, `version + 1`, `pending_sync = true`)
+- [X] T012 Criar `lib/features/exercise_evolution/data/repositories/exercise_load_rule_repository_impl.dart` e o provider abstrato de repositório que falha se não for sobrescrito, com override em `main.dart` (padrão `*ProvidersOverrides`)
+- [X] T013 [P] Adicionar o endpoint da regra em `lib/core/api/api_endpoints.dart` (sem duplicar entradas existentes)
+- [X] T014 Registrar a regra no `SyncManager` em `lib/core/sync/sync_manager.dart` para envio de `pending_sync` ao backend
+- [X] T015 [P] Criar o módulo `iron_log_back_end/src/exercise-load-rule/` com controller, service e DTOs (`GET` e `PUT` por `exerciseId` e `sessionId`, autenticados pelo usuário do token)
 - [X] T016 [P] Escrever `test/features/exercise_evolution/domain/load_guidance_test.dart` cobrindo: 0 pontos, 1 ponto (`none`), 2 pontos, 4 treinos sem subida (`raise`), tolerância de 0,5 kg, e separação kg/lb
 
 **Checkpoint**: domínio, persistência local e endpoint prontos. US1 e US2 podem começar.
@@ -61,18 +61,18 @@
 
 ### Implementação
 
-- [ ] T017 [US1] Criar `lib/features/exercise_evolution/presentation/providers/exercise_load_guidance_provider.dart` com `@riverpod` e `.family` por `(sessionId, exerciseId)`, usando `ref.watch` em `exerciseEvolutionSetsProvider` e na regra
-- [ ] T018 [P] [US1] Criar `lib/features/exercise_evolution/presentation/widgets/load_guidance_chip.dart` com os textos "Subir carga" e "Manter carga" e a linha de origem (contrato, seção Lista)
-- [ ] T019 [US1] Adicionar o chip ao `_EvolutionTile` da lista de exercícios em `lib/features/exercise_evolution/presentation/pages/exercise_evolution_page.dart` (`ExerciseEvolutionExercisesPage`), sem chip quando `kind == none`
-- [ ] T020 [P] [US1] Criar `lib/features/exercise_evolution/presentation/widgets/load_guidance_card.dart` com carga de referência, sessões consideradas e regra ativa (contrato, seção Gráfico)
-- [ ] T021 [US1] Inserir o `LoadGuidanceCard` entre `_Summary` e o gráfico em `ExerciseEvolutionChartPage` em `exercise_evolution_page.dart`
-- [ ] T022 [US1] Atualizar o palpite do treino ao vivo, que usa `loadIdeaForExercise`, para a nova regra, nos arquivos identificados em T003 (sem mudar start, finish nem outbox de `workout_day`)
-- [ ] T023 [US1] Adicionar as chaves `e2e_load_guidance_chip` e `e2e_load_guidance_card` nos widgets correspondentes
-- [ ] T041 [P] [US1] Implementar em `load_guidance_chip.dart` o fade-in com escala (300 ms, uma vez) para "Subir carga", cores conforme contrato, e desativar a animação com `MediaQuery.disableAnimations` (FR-011)
+- [X] T017 [US1] Criar `lib/features/exercise_evolution/presentation/providers/exercise_load_guidance_provider.dart` com `@riverpod` e `.family` por `(sessionId, exerciseId)`, usando `ref.watch` em `exerciseEvolutionSetsProvider` e na regra
+- [X] T018 [P] [US1] Criar `lib/features/exercise_evolution/presentation/widgets/load_guidance_chip.dart` com os textos "Subir carga" e "Manter carga" e a linha de origem (contrato, seção Lista)
+- [X] T019 [US1] Adicionar o chip ao `_EvolutionTile` da lista de exercícios em `lib/features/exercise_evolution/presentation/pages/exercise_evolution_page.dart` (`ExerciseEvolutionExercisesPage`), sem chip quando `kind == none`
+- [X] T020 [P] [US1] Criar `lib/features/exercise_evolution/presentation/widgets/load_guidance_card.dart` com carga de referência, sessões consideradas e regra ativa (contrato, seção Gráfico)
+- [X] T021 [US1] Inserir o `LoadGuidanceCard` entre `_Summary` e o gráfico em `ExerciseEvolutionChartPage` em `exercise_evolution_page.dart`
+- [X] T022 [US1] Atualizar o palpite do treino ao vivo, que usa `loadIdeaForExercise`, para a nova regra, nos arquivos identificados em T003 (sem mudar start, finish nem outbox de `workout_day`)
+- [X] T023 [US1] Adicionar as chaves `e2e_load_guidance_chip` e `e2e_load_guidance_card` nos widgets correspondentes
+- [X] T041 [P] [US1] Implementar em `load_guidance_chip.dart` o fade-in com escala (300 ms, uma vez) para "Subir carga", cores conforme contrato, e desativar a animação com `MediaQuery.disableAnimations` (FR-011)
 
 ### Testes da US1
 
-- [ ] T024 [P] [US1] Escrever `test/features/exercise_evolution/presentation/load_guidance_widget_test.dart`: chip aparece na lista, some com histórico de 1 sessão, card aparece no gráfico
+- [X] T024 [P] [US1] Escrever `test/features/exercise_evolution/presentation/load_guidance_widget_test.dart`: chip aparece na lista, some com histórico de 1 sessão, card aparece no gráfico
 
 **Checkpoint**: US1 funcional e testável sozinha (MVP).
 
@@ -84,13 +84,13 @@
 
 **Independent Test**: abrir a tela de gráfico de um exercício com sugestão e confirmar a frase de motivo (quickstart.md, cenário 2)
 
-- [ ] T025 [US2] Incluir `sessionsConsidered` no texto do chip e no card em `load_guidance_chip.dart` e `load_guidance_card.dart`, com a frase "Considerando os últimos N treinos"
-- [ ] T026 [US2] Incluir a linha "Regra automática" ou "Regra personalizada: M reps em N treinos" no `LoadGuidanceCard`, conforme FR-007a
-- [ ] T027 [P] [US2] Ajustar a mensagem de histórico insuficiente no card: "Ainda não há treinos suficientes para sugerir carga (mínimo 2)"
+- [X] T025 [US2] Incluir `sessionsConsidered` no texto do chip e no card em `load_guidance_chip.dart` e `load_guidance_card.dart`, com a frase "Considerando os últimos N treinos"
+- [X] T026 [US2] Incluir a linha "Regra automática" ou "Regra personalizada: M reps em N treinos" no `LoadGuidanceCard`, conforme FR-007a
+- [X] T027 [P] [US2] Ajustar a mensagem de histórico insuficiente no card: "Ainda não há treinos suficientes para sugerir carga (mínimo 2)"
 
 ### Testes da US2
 
-- [ ] T028 [P] [US2] Adicionar em `load_guidance_widget_test.dart` o caso de texto de motivo com N sessões e a linha de regra ativa
+- [X] T028 [P] [US2] Adicionar em `load_guidance_widget_test.dart` o caso de texto de motivo com N sessões e a linha de regra ativa
 
 **Checkpoint**: US1 e US2 funcionam de forma independente.
 
@@ -102,22 +102,22 @@
 
 **Independent Test**: salvar uma regra e ver a sugestão mudar conforme ela (quickstart.md, cenário 4). Observação: esta fase cobre FR-007 e FR-007a, mas ainda não há User Story própria no spec.md. Ver nota abaixo.
 
-- [ ] T029 Criar `lib/features/exercise_evolution/presentation/providers/exercise_load_rule_provider.dart` como `AsyncNotifier` com `@riverpod` para ler e salvar a regra por exercício, com `AsyncValue.guard`
-- [ ] T030 [P] Criar `lib/features/exercise_evolution/presentation/widgets/load_rule_sheet.dart` com steppers (meta de reps 1..50, padrão 10; treinos 1..10, padrão 4), botão "Salvar" e "Voltar à automática" com confirmação
-- [ ] T031 Adicionar o botão "Configurar regra" ao `LoadGuidanceCard` e abrir `LoadRuleSheet` em `load_guidance_card.dart`
-- [ ] T032 Usar `ref.listen` para fechar a folha e mostrar `AppSnackbar` de sucesso ou erro em `load_rule_sheet.dart` (mensagem amigável via `HttpErrorHandler.getUserFriendlyMessage()`)
-- [ ] T033 Fazer `loadGuidance` receber a regra personalizada quando existir, em `lib/features/exercise_evolution/domain/load_guidance.dart`, usando `minReps` e `workoutsThreshold`
-- [ ] T034 [P] Escrever `test/features/exercise_evolution/domain/load_guidance_custom_rule_test.dart` cobrindo regra personalizada atingida, não atingida e voltar à automática
+- [X] T029 Criar `lib/features/exercise_evolution/presentation/providers/exercise_load_rule_provider.dart` como `AsyncNotifier` com `@riverpod` para ler e salvar a regra por exercício, com `AsyncValue.guard`
+- [X] T030 [P] Criar `lib/features/exercise_evolution/presentation/widgets/load_rule_sheet.dart` com steppers (meta de reps 1..50, padrão 10; treinos 1..10, padrão 4), botão "Salvar" e "Voltar à automática" com confirmação
+- [X] T031 Adicionar o botão "Configurar regra" ao `LoadGuidanceCard` e abrir `LoadRuleSheet` em `load_guidance_card.dart`
+- [X] T032 Usar `ref.listen` para fechar a folha e mostrar `AppSnackbar` de sucesso ou erro em `load_rule_sheet.dart` (mensagem amigável via `HttpErrorHandler.getUserFriendlyMessage()`)
+- [X] T033 Fazer `loadGuidance` receber a regra personalizada quando existir, em `lib/features/exercise_evolution/domain/load_guidance.dart`, usando `minReps` e `workoutsThreshold`
+- [X] T034 [P] Escrever `test/features/exercise_evolution/domain/load_guidance_custom_rule_test.dart` cobrindo regra personalizada atingida, não atingida e voltar à automática
 
 ---
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T035 Rodar `flutter analyze` e corrigir avisos introduzidos pela feature
-- [ ] T036 [P] Validar o cenário offline do quickstart.md (cenário 5): salvar regra sem rede e conferir `pending_sync`
+- [X] T035 Rodar `flutter analyze` e corrigir avisos introduzidos pela feature
+- [X] T036 [P] Validar o cenário offline do quickstart.md (cenário 5): salvar regra sem rede e conferir `pending_sync`
 - [ ] T037 [P] Validar o cenário "kg e lb não se misturam" (quickstart.md, cenário 6)
-- [ ] T038 Rodar `npm test` em `iron_log_back_end` para o módulo `exercise-load-rule`
-- [ ] T039 Atualizar a linha de baseline em `checklists/baseline.md` com o resultado final de testes
+- [X] T038 Rodar `npm test` em `iron_log_back_end` para o módulo `exercise-load-rule`
+- [X] T039 Atualizar a linha de baseline em `checklists/baseline.md` com o resultado final de testes
 - [ ] T040 Executar os cenários do quickstart.md de ponta a ponta e registrar o resultado
 
 ---
