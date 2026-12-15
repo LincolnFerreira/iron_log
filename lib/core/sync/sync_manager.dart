@@ -138,11 +138,10 @@ class SyncManager {
 
       // Regras de carga (feature 018) têm endpoint próprio, fora do /sync.
       try {
-        await flushExerciseLoadRules(
-          database: database,
-          dio: dio,
-          userId: currentUserId(),
-        );
+        final uid = currentUserId();
+        await flushExerciseLoadRules(database: database, dio: dio, userId: uid);
+        // Depois do envio: o que já foi enviado volta com a versão do servidor.
+        await pullExerciseLoadRules(database: database, dio: dio, userId: uid);
       } catch (_) {}
 
       // Collect all pending changes from local database

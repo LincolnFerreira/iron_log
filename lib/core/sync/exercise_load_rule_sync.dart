@@ -57,6 +57,56 @@ Future<void> flushExerciseLoadRules({
   }
 }
 
+/// Traz do servidor todas as regras do usuário e reconcilia com o local.
+///
+/// Regra local com `pendingSync = true` nunca é sobrescrita: é uma edição
+/// mais nova que ainda vai ser enviada. As demais assumem a versão do servidor.
+Future<void> pullExerciseLoadRules({
+  required AppDatabase database,
+  required Dio dio,
+  required String userId,
+}) async {
+  if (userId.isEmpty) return;
+
+  final response = await dio.get<List<dynamic>>(
+    ApiEndpoints.exerciseLoadRuleAll,
+  );
+  final items = response.data ?? const <dynamic>[];
+
+  for (final raw in items) {
+    final item = raw as Map<String, dynamic>;
+    final exerciseId = item['exerciseId'] as String;
+    final sessionId = (item['sessionId'] as String?) ?? '';
+
+    final local = await (database.select(database.exerciseLoadRules)
+          ..where(
+            (r) =>
+                r.userId.equals(userId) &
+                r.exerciseId.equals(exerciseId) &
+                r.sessionId.equals(sessionId),
+          ))
+        .getSingleOrNull();
+
+    if (local != null && local.pendingSync) continue;
+
+    await database
+        .into(database.exerciseLoadRules)
+        .insertOnConflictUpdate(
+          ExerciseLoadRulesCompanion(
+            userId: Value(userId),
+            exerciseId: Value(exerciseId),
+            sessionId: Value(sessionId),
+            minReps: Value(item['minReps'] as int),
+            workoutsThreshold: Value(item['workoutsThreshold'] as int),
+            deleted: Value(item['deleted'] as bool),
+            version: Value(item['version'] as int),
+            pendingSync: const Value(false),
+            syncedAt: Value(DateTime.now()),
+          ),
+        );
+  }
+}
+
 /// Quantas regras do usuário atual aguardam envio.
 Future<int> countPendingExerciseLoadRules({
   required AppDatabase database,
