@@ -36,7 +36,7 @@ class WorkoutDayHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         border: Border(
@@ -49,12 +49,15 @@ class WorkoutDayHeader extends ConsumerWidget {
       child: Row(
         children: [
           IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             onPressed: onBackPressed ?? () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_back),
           ),
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
@@ -63,21 +66,22 @@ class WorkoutDayHeader extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
+                    height: 1.1,
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                if (subtitle != null)
                   Text(
                     subtitle!,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                      height: 1.1,
                     ),
                   ),
-                ],
-                const SizedBox(height: 4),
                 if (manualDate != null) ...[
                   GestureDetector(
                     onTap: onDateTap,
@@ -117,8 +121,6 @@ class WorkoutDayHeader extends ConsumerWidget {
                       ),
                     ),
                   ),
-                ] else if (showTimer) ...[
-                  const WorkoutTimer(),
                 ],
                 if (existingDuration != null) ...[
                   const SizedBox(height: 4),
@@ -159,7 +161,11 @@ class WorkoutDayHeader extends ConsumerWidget {
               ],
             ),
           ),
+          if (manualDate == null && showTimer) const WorkoutTimer(),
           IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             onPressed: onMorePressed ?? () {},
             icon: const Icon(Icons.more_vert),
           ),

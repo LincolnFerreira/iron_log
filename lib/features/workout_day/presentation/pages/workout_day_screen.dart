@@ -504,7 +504,6 @@ class _WorkoutDayScreenState extends ConsumerState<WorkoutDayScreen> {
                 existingDuration: ref.watch(workoutOriginalDurationProvider),
               ),
             ),
-            const SizedBox(height: 8),
             // Content
             Expanded(
               child: exercisesAsync.when(

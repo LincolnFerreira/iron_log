@@ -52,7 +52,7 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
   Widget build(BuildContext context) {
     if (_gyms.length < 2) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
         child: Align(
           alignment: Alignment.centerLeft,
           child: _chip(
@@ -65,7 +65,7 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
     }
     final selected = _gyms.where((g) => g.id == _selectedId).firstOrNull;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       child: Row(
         children: [
           _chip(
@@ -112,8 +112,11 @@ class _GymContextChipState extends ConsumerState<GymContextChip> {
     required VoidCallback onPressed,
   }) {
     return ActionChip(
-      visualDensity: VisualDensity.compact,
-      labelStyle: Theme.of(context).textTheme.labelLarge,
+      visualDensity: const VisualDensity(horizontal: 0, vertical: -4),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: EdgeInsets.zero,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+      labelStyle: Theme.of(context).textTheme.labelSmall,
       label: Text(label),
       onPressed: onPressed,
     );
