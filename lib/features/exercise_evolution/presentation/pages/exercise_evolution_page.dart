@@ -11,6 +11,7 @@ import 'package:iron_log/features/exercise_evolution/presentation/providers/exer
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_card.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_guidance_chip.dart';
 import 'package:iron_log/features/exercise_evolution/presentation/widgets/load_rule_sheet.dart';
+import 'package:iron_log/features/home/presentation/components/atoms/workout_loading_card.dart';
 
 class ExerciseEvolutionPage extends ConsumerWidget {
   const ExerciseEvolutionPage({super.key});
@@ -562,18 +563,11 @@ class _SessionSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       itemCount: 4,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (_, _) => Container(
-        height: 72,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (_, _) => const Skeleton(child: ListSkeletonCard()),
     );
   }
 }

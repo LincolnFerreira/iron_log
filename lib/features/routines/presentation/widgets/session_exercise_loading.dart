@@ -10,7 +10,7 @@ class ExerciseFilterChipsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
+    final base = ListSkeletonCard.block(context);
 
     return SizedBox(
       height: 48,
@@ -81,7 +81,7 @@ class ExerciseListLoadingSkeleton extends StatelessWidget {
         ],
         ...List.generate(itemCount, (index) {
           return Padding(
-            padding: EdgeInsets.only(bottom: index == itemCount - 1 ? 0 : 8),
+            padding: EdgeInsets.only(bottom: index == itemCount - 1 ? 0 : 12),
             child: const Skeleton(child: _ExerciseCardSkeleton()),
           );
         }),
@@ -94,68 +94,5 @@ class _ExerciseCardSkeleton extends StatelessWidget {
   const _ExerciseCardSkeleton();
 
   @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D1E2A42),
-            blurRadius: 0,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: base,
-              borderRadius: BorderRadius.circular(14),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: base,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: 120,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: base,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: base,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const ListSkeletonCard();
 }
