@@ -21,6 +21,9 @@ class WorkoutDayHeader extends ConsumerWidget {
   /// Quando false, omite o timer ao vivo (ex.: revisão de importação).
   final bool showTimer;
 
+  /// Fica na mesma linha do subtítulo. Não adiciona uma faixa embaixo da barra.
+  final Widget? inlineDetail;
+
   const WorkoutDayHeader({
     super.key,
     this.onBackPressed,
@@ -31,6 +34,7 @@ class WorkoutDayHeader extends ConsumerWidget {
     this.onDateTap,
     this.existingDuration,
     this.showTimer = true,
+    this.inlineDetail,
   });
 
   @override
@@ -69,18 +73,36 @@ class WorkoutDayHeader extends ConsumerWidget {
                     height: 1.1,
                   ),
                 ),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                      height: 1.1,
-                    ),
+                if (subtitle != null || inlineDetail != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (subtitle != null)
+                        Flexible(
+                          child: Text(
+                            subtitle!,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.color
+                                  ?.withValues(alpha: 0.7),
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      if (subtitle != null && inlineDetail != null)
+                        Text(
+                          ' · ',
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            height: 1.1,
+                          ),
+                        ),
+                      if (inlineDetail != null) Flexible(child: inlineDetail!),
+                    ],
                   ),
                 if (manualDate != null) ...[
                   GestureDetector(
